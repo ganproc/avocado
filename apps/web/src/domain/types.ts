@@ -28,6 +28,16 @@ export interface RouteRun {
   stops: Stop[];
 }
 
+export interface Visit {
+  id: string;
+  stopId: string;
+  outlet: string;
+  outcome: "order" | "no-order";
+  value: number | null;
+  note: string;
+  at: string;
+}
+
 export interface Order {
   id: string;
   placedAt: string;

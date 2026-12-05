@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useDay, useExceptions, useOrders, useReceivables, useRoutes, useStock } from "../api/queries";
@@ -25,6 +26,7 @@ import { Notice } from "../ui";
 import { OrderBook } from "./OrderBook";
 import s from "./Dashboard.module.css";
 import { useDaySheet } from "../features/export/daySheet";
+import { LogVisitDialog } from "../features/log-visit/LogVisitDialog";
 
 const bucketSwatch: Record<AgingBucket, string> = {
   current: s.agingCurrent,
@@ -68,6 +70,8 @@ export function Dashboard() {
   const stock = useStock();
   const receivables = useReceivables();
   const { exportSheet, ready: sheetReady } = useDaySheet();
+  const [logOpen, setLogOpen] = useState(false);
+  const [logged, setLogged] = useState<string | null>(null);
   const orders = useOrders();
   const newOrder = useNewOrder();
   const fresh = newOrder.lastCreated;
@@ -96,7 +100,9 @@ export function Dashboard() {
         }
         actions={
           <>
-            <Button variant="quiet">{t("dashboard.actions.logVisit")}</Button>
+            <Button variant="quiet" onClick={() => setLogOpen(true)}>
+              {t("dashboard.actions.logVisit")}
+            </Button>
             <Button onClick={exportSheet} disabled={!sheetReady}>
               {t("dashboard.actions.exportDay")}
             </Button>
@@ -211,6 +217,11 @@ export function Dashboard() {
               </span>
             }
           >
+            {logged ? (
+              <Notice dismissLabel={t("newOrder.dismiss")} onDismiss={() => setLogged(null)}>
+                {t("visit.logged", { outlet: isolate(keepWhole(logged)) })}
+              </Notice>
+            ) : null}
             <div className={s.scale}>
               <span>{t("dashboard.board.routeAndRep")}</span>
               <div className={s.hours}>
@@ -251,7 +262,14 @@ export function Dashboard() {
               })}
               </Notice>
             ) : null}
-            {orders.data ? <OrderBook rows={orders.data} freshId={fresh?.id ?? null} /> : <SkeletonRows rows={6} />}
+            {orders.data ? (
+              <OrderBook
+                rows={[...orders.data].sort((a, b) => b.placedAt.localeCompare(a.placedAt))}
+                freshId={fresh?.id ?? null}
+              />
+            ) : (
+              <SkeletonRows rows={6} />
+            )}
           </Panel>
         </div>
 
@@ -319,6 +337,9 @@ export function Dashboard() {
           </Panel>
         </div>
       </div>
+      {logOpen ? (
+        <LogVisitDialog onClose={() => setLogOpen(false)} onLogged={(outlet) => setLogged(outlet)} />
+      ) : null}
     </>
   );
 }

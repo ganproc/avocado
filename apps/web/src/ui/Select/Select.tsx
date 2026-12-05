@@ -27,6 +27,12 @@ export interface SelectProps<T extends string> {
   variant?: "chrome" | "surface";
   /** Marks the trigger invalid and shows the message under it. */
   error?: string;
+  /**
+   * Shown in the trigger while nothing is selected, so an empty box still asks
+   * for an answer. An empty value counts as nothing selected unless the list
+   * has an option for it, as the filter selects do.
+   */
+  placeholder?: string;
   /** Adds a filter field above the list, for lists too long to scan. */
   searchable?: boolean;
   searchPlaceholder?: string;
@@ -43,11 +49,14 @@ export function Select<T extends string>({
   options,
   onChange,
   variant = "surface",
+  placeholder,
   error,
   searchable = false,
   searchPlaceholder,
   className,
 }: SelectProps<T>) {
+  const nothingSelected = value === "" && !options.some((option) => option.value === "");
+
   const items = options.map((option) => (
     <SelectItem key={option.value} value={option.value} className={s.item}>
       <SelectItemText>{option.label}</SelectItemText>
@@ -57,7 +66,7 @@ export function Select<T extends string>({
   return (
     <div className={cx(s.field, s[variant], className)}>
       <SelectRoot<T>
-        value={value}
+        value={nothingSelected ? null : value}
         onValueChange={(next) => {
           if (next !== null) onChange(next as T);
         }}
@@ -69,7 +78,10 @@ export function Select<T extends string>({
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${label}-error` : undefined}
         >
-          <SelectValue />
+          <SelectValue
+            className={nothingSelected ? s.placeholder : undefined}
+            placeholder={placeholder}
+          />
           <span className={s.chevron} aria-hidden="true">
             <IconChevron />
           </span>
@@ -79,7 +91,7 @@ export function Select<T extends string>({
             <div className={s.searchRow}>
               <SelectInput
                 className={s.searchInput}
-                aria-label={label}
+                aria-label={searchPlaceholder ?? label}
                 placeholder={searchPlaceholder ?? label}
               />
             </div>

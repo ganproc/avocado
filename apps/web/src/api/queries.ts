@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
   DaySummary,
+  Visit,
   ExceptionItem,
   Order,
   Outlet,
@@ -63,6 +64,28 @@ export function useCreateOrder() {
     mutationFn: (input: NewOrderInput) => postJson<Order>("/api/orders", input),
     onSuccess: (order) => {
       client.setQueryData<Order[]>(["orders"], (rows) => (rows ? [...rows, order] : [order]));
+      void client.invalidateQueries({ queryKey: ["orders"] });
+      // An order taken is a day's sale: the ledger has to read the same number.
+      void client.invalidateQueries({ queryKey: ["day"] });
+      void client.invalidateQueries({ queryKey: ["routes"] });
+    },
+  });
+}
+
+export interface LogVisitInput {
+  stopId: string;
+  outcome: "order" | "no-order";
+  value?: number;
+  note?: string;
+}
+
+export function useLogVisit() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: LogVisitInput) => postJson<Visit>("/api/visits", input),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ["routes"] });
+      void client.invalidateQueries({ queryKey: ["day"] });
       void client.invalidateQueries({ queryKey: ["orders"] });
     },
   });

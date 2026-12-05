@@ -21,6 +21,14 @@
   border-color: var(--clay);
 }
 
+.placeholder {
+  color: var(--ink-3);
+}
+
+.chrome .placeholder {
+  color: var(--pine-300);
+}
+
 .error {
   margin: 0;
   font-size: var(--fs-11);
