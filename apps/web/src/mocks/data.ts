@@ -221,7 +221,7 @@ export const receivables: Receivable[] = [
 ];
 
 export const exceptions: ExceptionItem[] = [
-  { id: "EX-1", kind: "credit-hold", title: "Sultan Supermarket over limit", detail: "EGP 428,400 on a 500,000 limit, 41 days past due. Two orders held.", at: `${DAY}T09:12:00`, severity: "critical", owner: "Credit desk" },
+  { id: "EX-1", kind: "credit-hold", title: "Sultan Supermarket 41 days past due", detail: "EGP 428,400 on a 500,000 limit, 41 days past due. Two orders held.", at: `${DAY}T09:12:00`, severity: "critical", owner: "Credit desk" },
   { id: "EX-2", kind: "stock-out", title: "Ghee 700g runs out in 3.5 days", detail: "410 units against 118 a day. Next inbound 9 Dec.", at: `${DAY}T08:00:00`, severity: "critical", owner: "Depot" },
   { id: "EX-3", kind: "missed-visit", title: "Kiosk El Salam missed", detail: "R-02 Mostafa Kamel, 10:25 slot. No order recorded.", at: `${DAY}T10:25:00`, severity: "warning", owner: "Route R-02" },
   { id: "EX-4", kind: "price-claim", title: "Price claim at Shubra Central", detail: "Rep logged a shelf price 4.5% under invoice on tomato paste.", at: `${DAY}T11:07:00`, severity: "warning", owner: "Commercial" },
@@ -357,4 +357,20 @@ function buildOutlets(): Outlet[] {
   });
 }
 
-export const outlets: Outlet[] = buildOutlets();
+/**
+ * The accounts on the ageing ledger carry their receivable balance and limit on
+ * the master too, so one outlet shows one balance wherever it appears, and a
+ * held account reads as held in the credit column.
+ */
+const ledger = new Map(receivables.map((account) => [account.outlet, account]));
+
+export const outlets: Outlet[] = buildOutlets().map((outlet) => {
+  const account = ledger.get(outlet.name);
+  if (!account) return outlet;
+  return {
+    ...outlet,
+    balance: account.balance,
+    creditLimit: account.creditLimit,
+    state: account.held ? "held" : outlet.state,
+  };
+});

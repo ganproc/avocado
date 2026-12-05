@@ -24,6 +24,7 @@ import { useNewOrder } from "../features/new-order/NewOrderProvider";
 import { Notice } from "../ui";
 import { OrderBook } from "./OrderBook";
 import s from "./Dashboard.module.css";
+import { useDaySheet } from "../features/export/daySheet";
 
 const bucketSwatch: Record<AgingBucket, string> = {
   current: s.agingCurrent,
@@ -66,6 +67,7 @@ export function Dashboard() {
   const exceptions = useExceptions();
   const stock = useStock();
   const receivables = useReceivables();
+  const { exportSheet, ready: sheetReady } = useDaySheet();
   const orders = useOrders();
   const newOrder = useNewOrder();
   const fresh = newOrder.lastCreated;
@@ -95,7 +97,9 @@ export function Dashboard() {
         actions={
           <>
             <Button variant="quiet">{t("dashboard.actions.logVisit")}</Button>
-            <Button>{t("dashboard.actions.exportDay")}</Button>
+            <Button onClick={exportSheet} disabled={!sheetReady}>
+              {t("dashboard.actions.exportDay")}
+            </Button>
             <Button variant="primary" onClick={newOrder.open}>
               {t("dashboard.actions.newOrder")}
             </Button>
