@@ -2,6 +2,7 @@ export type RouteState = "on-route" | "loading" | "closed" | "delayed";
 export type StopStatus = "done" | "planned" | "missed";
 export type OrderStatus = "confirmed" | "delivered" | "held" | "draft";
 export type StockState = "healthy" | "watch" | "short";
+export type OutletState = "active" | "provisional" | "held";
 export type AgingBucket = "current" | "d1_15" | "d16_30" | "d30_plus";
 
 export interface Stop {
@@ -37,6 +38,21 @@ export interface Order {
   lines: number;
   value: number;
   status: OrderStatus;
+}
+
+export interface Outlet {
+  id: string;
+  name: string;
+  channel: string;
+  area: string;
+  route: string;
+  rep: string;
+  creditLimit: number;
+  balance: number;
+  terms: number;
+  lastVisit: string;
+  rhythm: string;
+  state: OutletState;
 }
 
 export interface StockRow {

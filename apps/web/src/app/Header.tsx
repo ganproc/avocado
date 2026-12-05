@@ -36,7 +36,7 @@ export function Header({ className }: { className?: string }) {
           label={t("header.search")}
           placeholder={t("header.search")}
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onValueChange={setQuery}
         />
       </div>
 

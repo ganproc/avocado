@@ -3,37 +3,68 @@
   display: block;
 }
 
-.field svg {
+.icon {
   position: absolute;
   inset-inline-start: 9px;
   top: 50%;
   transform: translateY(-50%);
+  display: flex;
   color: var(--pine-300);
+  pointer-events: none;
 }
 
 .input {
   width: 100%;
   height: 30px;
   padding-inline: 30px 10px;
-  background: var(--pine-950);
-  border: 1px solid var(--pine-800);
   border-radius: var(--radius);
-  color: #eef2e6;
   font-size: var(--fs-13);
   transition: border-color 120ms var(--ease), background 120ms var(--ease);
 }
 
-.input::placeholder {
+/* On the shell's header: a dark well that recedes into the pine. */
+.chrome .input {
+  background: var(--pine-950);
+  border: 1px solid var(--pine-800);
+  color: #eef2e6;
+}
+
+.chrome .input::placeholder {
   color: var(--pine-300);
 }
 
-.input:hover {
+.chrome .input:hover {
   border-color: var(--pine-700);
 }
 
-.input:focus {
+.chrome .input:focus {
   outline: none;
   background: var(--pine-900);
   border-color: var(--pine-500);
   box-shadow: inset 0 0 0 1px var(--pine-500);
+}
+
+/* On a panel: the same well as the other fields on the workspace ground. */
+.surface .icon {
+  color: var(--ink-3);
+}
+
+.surface .input {
+  background: var(--bone);
+  border: 1px solid var(--line-2);
+  color: var(--ink);
+}
+
+.surface .input::placeholder {
+  color: var(--ink-3);
+}
+
+.surface .input:hover {
+  border-color: var(--ink-3);
+}
+
+.surface .input:focus {
+  outline: none;
+  border-color: var(--pine-600);
+  box-shadow: inset 0 0 0 1px var(--pine-600);
 }

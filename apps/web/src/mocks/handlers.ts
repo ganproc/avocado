@@ -1,6 +1,6 @@
 import { delay, http, HttpResponse } from "msw";
 import type { Order } from "../domain/types";
-import { exceptions, orders, receivables, routes, stock, summary } from "./data";
+import { exceptions, orders, outlets, receivables, routes, stock, summary } from "./data";
 
 const latency = () => delay(180 + Math.round(Math.random() * 220));
 
@@ -31,6 +31,10 @@ export const handlers = [
   http.get("/api/routes", async () => {
     await latency();
     return HttpResponse.json(routes);
+  }),
+  http.get("/api/outlets", async () => {
+    await latency();
+    return HttpResponse.json(outlets);
   }),
   http.get("/api/orders", async () => {
     await latency();

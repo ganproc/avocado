@@ -1,0 +1,117 @@
+.name {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* A balance past its limit is the one number on the row that needs a colour. */
+.over {
+  color: var(--clay);
+  font-weight: 500;
+}
+
+/* The card layout carries no column headers, so the one cell whose meaning is
+   not obvious from its own shape (a bare date) names itself there. */
+.cellLabel {
+  display: none;
+}
+
+/* The master is wide; the columns that carry the decision stay longest. */
+@media (max-width: 900px) {
+  .outlets .colArea,
+  .outlets .colRep {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .outlets table,
+  .outlets thead,
+  .outlets tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .outlets thead {
+    display: none;
+  }
+
+  .outlets tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "name credit"
+      "channel balance"
+      "area rep"
+      "visit visit";
+    gap: 2px var(--s2);
+    padding: 9px var(--s4);
+    border-bottom: 1px solid var(--sage-200);
+  }
+
+  .outlets tbody tr:last-child {
+    border-bottom: none;
+  }
+
+  .outlets td {
+    display: block;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+  }
+
+  .outlets .colOutlet {
+    grid-area: name;
+    font-weight: 500;
+  }
+
+  .outlets .colCredit {
+    grid-area: credit;
+    justify-self: end;
+  }
+
+  .outlets .colChannel {
+    grid-area: channel;
+    font-size: var(--fs-12);
+    color: var(--ink-3);
+  }
+
+  .outlets .colBalance {
+    grid-area: balance;
+    justify-self: end;
+    font-size: var(--fs-12);
+  }
+
+  .outlets .colArea {
+    display: block;
+    grid-area: area;
+    font-size: var(--fs-12);
+    color: var(--ink-3);
+  }
+
+  .outlets .colRep {
+    display: block;
+    grid-area: rep;
+    justify-self: end;
+    font-size: var(--fs-12);
+    color: var(--ink-3);
+  }
+
+  .outlets .colLastVisit {
+    grid-area: visit;
+    font-size: var(--fs-12);
+    color: var(--ink-3);
+    text-align: start;
+  }
+
+  .outlets .cellLabel {
+    display: inline;
+  }
+
+  .outlets .cellLabel::after {
+    content: " \00b7 ";
+  }
+
+  .outlets .colRoute {
+    display: none;
+  }
+}

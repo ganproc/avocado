@@ -2,6 +2,7 @@ import type {
   DaySummary,
   ExceptionItem,
   Order,
+  Outlet,
   Receivable,
   RouteRun,
   StockRow,
@@ -250,3 +251,110 @@ export const summary: DaySummary = {
   dayStartHour: 7,
   dayEndHour: 19,
 };
+
+/* ---------------------------------------------------------------- outlets */
+
+/** A fixed seed, so every reload and every capture sees the same 312 rows. */
+function seeded(seed: number): () => number {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const AREAS = [
+  "Nasr City", "Maadi", "Dokki", "Mohandessin", "Shubra", "Heliopolis", "Zamalek",
+  "Ain Shams", "El Rehab", "El Mostakbal", "Haram", "Faisal", "Abbassia", "Matareya",
+  "Marg", "Shorouk", "Giza", "Boulak", "Sayeda Zeinab", "Nasr City",
+];
+
+const HEADS = ["El", "Al", "New", "Grand", "City", "Green", "Blue", "Nile", "Delta", "Pyramid", "Sun", "Rose"];
+const CORES = ["Baraka", "Nour", "Salam", "Waha", "Rabea", "Andalus", "Manar", "Fajr", "Safa", "Amal", "Horreya", "Tahrir", "Zahra", "Rehab", "Mostakbal", "Shorouk"];
+const TAILS = ["Market", "Supermarket", "Grocery", "Mini Market", "Store", "Fresh Market", "Provisions", "Kiosk"];
+
+const CHANNEL_MIX: ReadonlyArray<readonly [string, number]> = [
+  ["Supermarket", 0.55],
+  ["Mini market", 0.2],
+  ["Grocery", 0.18],
+  ["Kiosk", 0.07],
+];
+
+const LIMITS: Record<string, readonly [number, number]> = {
+  Supermarket: [150_000, 500_000],
+  "Mini market": [80_000, 250_000],
+  Grocery: [50_000, 200_000],
+  Kiosk: [20_000, 80_000],
+};
+
+const RHYTHMS = ["Twice weekly", "Weekly", "Weekly", "Fortnightly"];
+
+function dayBefore(days: number): string {
+  const base = new Date(`${DAY}T00:00:00Z`);
+  base.setUTCDate(base.getUTCDate() - days);
+  return base.toISOString().slice(0, 10);
+}
+
+function buildOutlets(): Outlet[] {
+  const random = seeded(20261205);
+  const onRoute = routes.flatMap((route) => route.stops.map((stop) => ({ ...stop, route })));
+  const names: string[] = [];
+  const seen = new Set<string>();
+  for (const stop of onRoute) {
+    if (!seen.has(stop.outlet)) {
+      seen.add(stop.outlet);
+      names.push(stop.outlet);
+    }
+  }
+  let i = 0;
+  while (names.length < 312) {
+    const head = HEADS[i % HEADS.length];
+    const core = CORES[Math.floor(i / HEADS.length) % CORES.length];
+    const tail = TAILS[(i + Math.floor(i / (HEADS.length * CORES.length))) % TAILS.length];
+    const candidate = `${head} ${core} ${tail}`;
+    if (!seen.has(candidate)) {
+      seen.add(candidate);
+      names.push(candidate);
+    }
+    i += 1;
+  }
+
+  return names.slice(0, 312).map((name, index) => {
+    const roll = random();
+    let channel = CHANNEL_MIX[0][0];
+    let running = 0;
+    for (const [label, share] of CHANNEL_MIX) {
+      running += share;
+      if (roll <= running) {
+        channel = label;
+        break;
+      }
+    }
+    const onRouteEntry = onRoute.find((stop) => stop.outlet === name);
+    const route = onRouteEntry?.route.code ?? routes[index % routes.length].code;
+    const rep = onRouteEntry?.route.rep ?? routes[index % routes.length].rep;
+    const [low, high] = LIMITS[channel];
+    const creditLimit = Math.round((low + random() * (high - low)) / 5_000) * 5_000;
+    const strain = random();
+    const balance = Math.round((creditLimit * (strain > 0.82 ? 0.9 + random() * 0.25 : random() * 0.7)) / 100) * 100;
+    const terms = [15, 30, 30, 45][Math.floor(random() * 4)];
+    const state: Outlet["state"] = balance > creditLimit ? "held" : index % 37 === 0 ? "provisional" : "active";
+    return {
+      id: `OL-${String(index + 1).padStart(4, "0")}`,
+      name,
+      channel,
+      area: AREAS[Math.floor(random() * AREAS.length)],
+      route,
+      rep,
+      creditLimit,
+      balance,
+      terms,
+      lastVisit: dayBefore(Math.floor(random() * 21)),
+      rhythm: RHYTHMS[Math.floor(random() * RHYTHMS.length)],
+      state,
+    };
+  });
+}
+
+export const outlets: Outlet[] = buildOutlets();

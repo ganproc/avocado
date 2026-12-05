@@ -25,6 +25,8 @@ export { TBody, TD, TH, THead, TR, Table } from "./Table/Table";
 export type { TDProps, THProps } from "./Table/Table";
 export { cx } from "./cx";
 export type { Tone } from "./tone";
+export { DataTable, pageOf, sortBy } from "./DataTable/DataTable";
+export type { DataColumn, DataPage, DataSort, DataTableLabels, DataTableProps, SortDirection } from "./DataTable/DataTable";
 export { Dialog } from "./Dialog/Dialog";
 export type { DialogProps } from "./Dialog/Dialog";
 export { Notice } from "./Notice/Notice";

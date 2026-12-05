@@ -3,6 +3,7 @@ import type {
   DaySummary,
   ExceptionItem,
   Order,
+  Outlet,
   Receivable,
   RouteRun,
   StockRow,
@@ -26,6 +27,11 @@ export const ordersQuery = {
   // arrive: an order written now belongs among the rows it was placed with,
   // not at the bottom.
   select: (rows: Order[]) => [...rows].sort((a, b) => a.placedAt.localeCompare(b.placedAt)),
+};
+
+export const outletsQuery = {
+  queryKey: ["outlets"],
+  queryFn: () => getJson<Outlet[]>("/api/outlets"),
 };
 
 export const stockQuery = {
@@ -72,6 +78,10 @@ export function useRoutes() {
 
 export function useOrders() {
   return useQuery(ordersQuery);
+}
+
+export function useOutlets() {
+  return useQuery(outletsQuery);
 }
 
 export function useStock() {

@@ -1,0 +1,109 @@
+.root {
+  display: flex;
+  flex-direction: column;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s3) var(--s4);
+  border-block-end: 1px solid var(--line);
+}
+
+.toolbar > :first-child {
+  flex: 1 1 220px;
+  min-inline-size: 180px;
+}
+
+.table {
+  /* The panel owns the border; the table sits inside it. */
+  border-collapse: collapse;
+}
+
+/* A sortable header reads as a column label until you hover it. */
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.sortButton:hover {
+  color: var(--ink);
+}
+
+.sortActive {
+  color: var(--ink);
+}
+
+.arrow {
+  display: inline-flex;
+  opacity: 0;
+  transition: opacity 120ms var(--ease), transform 120ms var(--ease);
+  transform: rotate(90deg);
+}
+
+.sortButton:hover .arrow,
+.arrowActive {
+  opacity: 1;
+}
+
+.arrowActive {
+  transform: rotate(0deg);
+}
+
+.empty {
+  padding: var(--s5) var(--s4);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: var(--s2) var(--s4);
+  border-block-start: 1px solid var(--line);
+  font-size: var(--fs-12);
+  color: var(--ink-3);
+}
+
+.range {
+  font-variant-numeric: tabular-nums;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.pageNote {
+  font-variant-numeric: tabular-nums;
+  min-inline-size: 78px;
+  text-align: center;
+}
+
+@media (max-width: 700px) {
+  .toolbar {
+    padding: var(--s3);
+  }
+
+  .toolbar > :first-child {
+    flex-basis: 100%;
+  }
+
+  .footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s2);
+    padding: var(--s3);
+  }
+}
