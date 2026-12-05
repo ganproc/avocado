@@ -22,3 +22,62 @@
   color: var(--clay);
   font-size: var(--fs-13);
 }
+
+.hint {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: var(--fs-13);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.file {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.muted {
+  color: var(--ink-3);
+  font-size: var(--fs-13);
+}
+
+.paste {
+  font: inherit;
+  font-size: var(--fs-13);
+  padding: 8px 10px;
+  min-block-size: 88px;
+  background: var(--bone);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--ink);
+  resize: vertical;
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--s2);
+  background: var(--sage-100);
+  border-radius: var(--radius);
+}
+
+.counts {
+  margin: 0;
+  font-size: var(--fs-13);
+  color: var(--ink-2);
+}
+
+.refusals {
+  margin: 0;
+  padding-inline-start: 18px;
+  font-size: var(--fs-13);
+  color: var(--clay);
+}

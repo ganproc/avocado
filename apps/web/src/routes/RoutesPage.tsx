@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useRoutes } from "../api/queries";
+import { useDaySheet } from "../features/export/daySheet";
 import { clock, isolate, money } from "../domain/format";
 import { routeStatus, stopStatus } from "../domain/status";
 import type { RouteRun, Stop } from "../domain/types";
@@ -47,6 +48,7 @@ const masterValue = (row: RouteRun, key: MasterKey): string | number => {
 
 export function RoutesPage() {
   const { t } = useTranslation();
+  const { exportSheet, ready: sheetReady } = useDaySheet();
   const routes = useRoutes();
   const [query, setQuery] = useState("");
   const [state, setState] = useState("all");
@@ -200,7 +202,9 @@ export function RoutesPage() {
         meta={t("routes.meta", { routes: rows.length, stops: plannedStops, value: money(valueToday) })}
         actions={
           <>
-            <Button>{t("routes.print")}</Button>
+            <Button onClick={exportSheet} disabled={!sheetReady}>
+              {t("routes.print")}
+            </Button>
             <Button variant="primary">{t("routes.plan")}</Button>
           </>
         }

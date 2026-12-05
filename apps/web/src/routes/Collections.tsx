@@ -1,6 +1,7 @@
 import { useSelectedDay } from "../app/DayContext";
 import { Notice } from "../ui";
 import { RecordPaymentDialog } from "../features/actions/RecordPaymentDialog";
+import { StatementDialog } from "../features/actions/StatementDialog";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useReceivables } from "../api/queries";
@@ -52,6 +53,7 @@ export function Collections() {
   const { t } = useTranslation();
   const { isToday } = useSelectedDay();
   const [payOpen, setPayOpen] = useState(false);
+  const [statementOpen, setStatementOpen] = useState(false);
   const [paid, setPaid] = useState<string | null>(null);
   const receivables = useReceivables();
   const [query, setQuery] = useState("");
@@ -204,7 +206,9 @@ export function Collections() {
             <Button disabled={!isToday} onClick={() => setPayOpen(true)}>
               {t("collections.payment")}
             </Button>
-            <Button variant="primary">{t("collections.statement")}</Button>
+            <Button variant="primary" onClick={() => setStatementOpen(true)}>
+              {t("collections.statement")}
+            </Button>
           </>
         }
       />
@@ -295,6 +299,9 @@ export function Collections() {
           <SkeletonRows rows={6} />
         )}
       </Panel>
+      {statementOpen ? (
+        <StatementDialog onClose={() => setStatementOpen(false)} />
+      ) : null}
       {payOpen ? (
         <RecordPaymentDialog
           onClose={() => setPayOpen(false)}

@@ -119,6 +119,25 @@ export function useAddOutlet() {
   });
 }
 
+export interface ImportRowInput {
+  name: string;
+  channel: string;
+  area: string;
+  route: string;
+  creditLimit: number;
+}
+
+export function useImportOutlets() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { rows: ImportRowInput[] }) =>
+      postJson<{ added: number; refused: Array<{ row: number; reason: string }> }>("/api/outlets/import", input),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ["outlets"] });
+    },
+  });
+}
+
 export interface PaymentInput {
   outlet: string;
   amount: number;

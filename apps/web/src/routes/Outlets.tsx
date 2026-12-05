@@ -1,6 +1,7 @@
 import { useSelectedDay } from "../app/DayContext";
 import { Notice } from "../ui";
 import { AddOutletDialog } from "../features/actions/AddOutletDialog";
+import { ImportOutletsDialog } from "../features/actions/ImportOutletsDialog";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
@@ -47,6 +48,8 @@ export function Outlets() {
   const { t } = useTranslation();
   const { isToday } = useSelectedDay();
   const [addOpen, setAddOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+  const [imported, setImported] = useState<number | null>(null);
   const [added, setAdded] = useState<string | null>(null);
   const outlets = useOutlets();
   const [params, setParams] = useSearchParams();
@@ -170,7 +173,9 @@ export function Outlets() {
         meta={t("outlets.meta")}
         actions={
           <>
-            <Button>{t("outlets.import")}</Button>
+            <Button disabled={!isToday} onClick={() => setImportOpen(true)}>
+              {t("outlets.import")}
+            </Button>
             <Button variant="primary" disabled={!isToday} onClick={() => setAddOpen(true)}>
               {t("outlets.add")}
             </Button>
@@ -178,6 +183,11 @@ export function Outlets() {
         }
       />
 
+      {imported ? (
+        <Notice dismissLabel={t("common.dismiss")} onDismiss={() => setImported(null)}>
+          {t("outlets.imported", { count: isolate(String(imported)) })}
+        </Notice>
+      ) : null}
       {added ? (
         <Notice dismissLabel={t("common.dismiss")} onDismiss={() => setAdded(null)}>
           {t("outlets.added", { outlet: isolate(keepWhole(added as string)) })}
@@ -284,6 +294,9 @@ export function Outlets() {
           <SkeletonRows rows={8} />
         )}
       </Panel>
+      {importOpen ? (
+        <ImportOutletsDialog onClose={() => setImportOpen(false)} onImported={(count) => setImported(count)} />
+      ) : null}
       {addOpen ? (
         <AddOutletDialog
           onClose={() => setAddOpen(false)}

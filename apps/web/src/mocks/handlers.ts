@@ -232,6 +232,47 @@ export const handlers = [
     outletRows = [outlet, ...outletRows];
     return HttpResponse.json(outlet, { status: 201 });
   }),
+  http.post("/api/outlets/import", async ({ request }) => {
+    await latency();
+    const body = (await request.json()) as { rows?: unknown };
+    const rows = Array.isArray(body.rows) ? body.rows : [];
+    let added = 0;
+    const refused: Array<{ row: number; reason: string }> = [];
+
+    rows.forEach((raw, index) => {
+      const row = raw as Record<string, unknown>;
+      const at = index + 1;
+      const name = String(row.name ?? "").trim();
+      const channel = String(row.channel ?? "").trim();
+      const area = String(row.area ?? "").trim();
+      const creditLimit = Number(row.creditLimit);
+      const route = routes.find((entry) => entry.code === String(row.route ?? ""));
+      if (!name || !channel || !area) {
+        refused.push({ row: at, reason: "blank" });
+        return;
+      }
+      if (!Number.isFinite(creditLimit) || creditLimit <= 0) {
+        refused.push({ row: at, reason: "limit" });
+        return;
+      }
+      if (!route) {
+        refused.push({ row: at, reason: "route" });
+        return;
+      }
+      if (outletRows.some((entry) => entry.name.toLowerCase() === name.toLowerCase())) {
+        refused.push({ row: at, reason: "duplicate" });
+        return;
+      }
+      outletSequence += 1;
+      outletRows = [
+        { ...outlets[0], id: `OT-${outletSequence}`, name, channel, area, route: route.code, rep: route.rep, creditLimit: Math.round(creditLimit), balance: 0, lastVisit: TODAY },
+        ...outletRows,
+      ];
+      added += 1;
+    });
+
+    return HttpResponse.json({ added, refused }, { status: 201 });
+  }),
   http.post("/api/payments", async ({ request }) => {
     await latency();
     const body = (await request.json()) as Record<string, unknown>;
