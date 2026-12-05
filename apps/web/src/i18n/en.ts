@@ -128,6 +128,7 @@ export const en = {
     submitting: "Creating…",
     errorSubmit: "The order did not save. Nothing was written. Try again.",
     created: "{{id}} written for {{outlet}} at {{value}}.",
+    confirmWrite: "Writes this order to the book as a draft",
     dismiss: "Dismiss",
     errors: {
       outlet: "Choose an outlet.",

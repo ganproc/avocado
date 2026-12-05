@@ -97,7 +97,13 @@ export function NewOrderDialog({ open, onOpenChange, onCreated }: NewOrderDialog
           <Button variant="quiet" onClick={() => onOpenChange(false)}>
             {t("newOrder.cancel")}
           </Button>
-          <Button variant="primary" type="submit" form="new-order-form" loading={create.isPending}>
+          <Button
+            variant="primary"
+            type="submit"
+            form="new-order-form"
+            loading={create.isPending}
+            data-agent-confirm={t("newOrder.confirmWrite")}
+          >
             {create.isPending ? t("newOrder.submitting") : t("newOrder.submit")}
           </Button>
         </>

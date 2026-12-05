@@ -129,6 +129,7 @@ export const ar: Resources = {
     submitting: "جارٍ التسجيل…",
     errorSubmit: "لم يُسجل الطلب. حاول مرة أخرى.",
     created: "سُجل الطلب {{id}} لـ {{outlet}} بقيمة {{value}}.",
+    confirmWrite: "يُسجل هذا الطلب في الدفتر كمسودة",
     dismiss: "إغلاق",
     errors: {
       outlet: "اختر منفذًا.",

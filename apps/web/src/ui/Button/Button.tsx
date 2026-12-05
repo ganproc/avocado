@@ -1,4 +1,5 @@
-import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode, Ref } from "react";
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, MouseEvent, ReactNode, Ref } from "react";
+import { Button as SdkButton, type ButtonActionDetails } from "@ui-sdk/react/button";
 import { Link } from "react-router-dom";
 import { cx } from "../cx";
 import s from "./Button.module.css";
@@ -19,7 +20,10 @@ interface ButtonOwnProps {
   children?: ReactNode;
 }
 
-type ButtonElementProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className" | "children">;
+type ButtonElementProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className" | "children" | "onClick"> & {
+  /** The SDK reports how the press happened, so a handler can tell a person from an agent. */
+  onClick?: (event: MouseEvent<HTMLElement>, details: ButtonActionDetails) => unknown;
+};
 
 export type ButtonProps = ButtonOwnProps & ButtonElementProps & { ref?: Ref<HTMLButtonElement> };
 
@@ -38,7 +42,7 @@ export function Button({
   ...rest
 }: ButtonProps) {
   return (
-    <button
+    <SdkButton
       {...rest}
       ref={ref}
       type={type}
@@ -49,7 +53,7 @@ export function Button({
       {loading ? <span className={s.spinner} aria-hidden="true" /> : iconLeft}
       {children}
       {iconRight}
-    </button>
+    </SdkButton>
   );
 }
 
