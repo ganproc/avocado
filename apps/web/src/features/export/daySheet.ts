@@ -70,6 +70,8 @@ export function buildDaySheet({
   }
   lines.push("");
 
+  lines.push(row([t("export.orderBlock"), t("export.latestOf", { count: orders.length, total: summary.orders })]));
+
   lines.push(
     row([
       t("export.orderLines.time"),

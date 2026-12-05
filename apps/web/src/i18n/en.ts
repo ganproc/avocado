@@ -78,7 +78,7 @@ export const en = {
       fieldBoard: "Field board",
       fieldBoardNote: "{{start}}:00 – {{end}}:00 · {{count}} routes",
       orderBook: "Order book",
-      orderBookNote: "{{count}} orders written today",
+      orderBookNote: "latest {{count}} of {{total}} orders today",
       needsDecision: "Needs a decision",
       needsDecisionNote: "{{count}} open",
       stockCover: "Stock cover",
@@ -118,6 +118,7 @@ export const en = {
     },
   },
   orders: {
+    latestOf: "latest {{count}} of {{total}}",
     matched_one: "{{count}} order matches \u201c{{query}}\u201d",
     matched_other: "{{count}} orders match \u201c{{query}}\u201d",
     clearMatch: "Clear the match",
@@ -311,6 +312,8 @@ export const en = {
     },
   },
   export: {
+    orderBlock: "Orders listed",
+    latestOf: "latest {{count}} of {{total}}",
     heading: "Avocado · depot day sheet",
     date: "Date",
     cycle: "Cycle",

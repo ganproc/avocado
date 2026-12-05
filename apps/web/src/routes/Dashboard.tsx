@@ -233,7 +233,14 @@ export function Dashboard() {
 
           <Panel
             title={t("dashboard.panels.orderBook")}
-            note={orders.data ? t("dashboard.panels.orderBookNote", { count: orders.data.length }) : undefined}
+            note={
+              orders.data
+                ? t("dashboard.panels.orderBookNote", {
+                    count: orders.data.length,
+                    total: day.data?.orders ?? orders.data.length,
+                  })
+                : undefined
+            }
           >
             {fresh ? (
               <Notice dismissLabel={t("newOrder.dismiss")} onDismiss={newOrder.dismiss}>

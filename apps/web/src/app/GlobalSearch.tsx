@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { useOrders, useOutlets, useStock } from "../api/queries";
 import { money } from "../domain/format";
 import { outletStatus, orderStatus, stockState } from "../domain/status";
+import { useLocale } from "../i18n";
 import { SearchField, cx } from "../ui";
 import s from "./GlobalSearch.module.css";
 
@@ -27,6 +28,9 @@ interface Hit {
  */
 function SearchResults({ query, onGo }: { query: string; onGo: () => void }) {
   const { t } = useTranslation();
+  // The landing keeps the locale, so a reload of a search result stays in the
+  // language the search was made in.
+  const { locale } = useLocale();
   const outlets = useOutlets();
   const orders = useOrders();
   const stock = useStock();
@@ -37,7 +41,7 @@ function SearchResults({ query, onGo }: { query: string; onGo: () => void }) {
     .slice(0, PER_GROUP)
     .map((row) => ({
       key: `outlet-${row.id}`,
-      to: `/outlets?q=${encodeURIComponent(row.name)}`,
+      to: `/outlets?q=${encodeURIComponent(row.name)}&lang=${locale}`,
       label: row.name,
       detail: `${row.area} · ${t(outletStatus[row.state].labelKey)}`,
     }));
@@ -52,7 +56,7 @@ function SearchResults({ query, onGo }: { query: string; onGo: () => void }) {
     .slice(0, PER_GROUP)
     .map((row) => ({
       key: `order-${row.id}`,
-      to: `/orders?q=${encodeURIComponent(row.id)}`,
+      to: `/orders?q=${encodeURIComponent(row.id)}&lang=${locale}`,
       label: `${row.id} · ${row.outlet}`,
       detail: `${money(row.value)} · ${t(orderStatus[row.status].labelKey)}`,
     }));
@@ -62,7 +66,7 @@ function SearchResults({ query, onGo }: { query: string; onGo: () => void }) {
     .slice(0, PER_GROUP)
     .map((row) => ({
       key: `sku-${row.sku}`,
-      to: `/inventory?q=${encodeURIComponent(row.name)}`,
+      to: `/inventory?q=${encodeURIComponent(row.name)}&lang=${locale}`,
       label: row.name,
       detail: `${row.sku} · ${t(stockState[row.state].labelKey)}`,
     }));

@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
-import { useOrders } from "../api/queries";
+import { useDay, useOrders } from "../api/queries";
 import { isolate, keepWhole, moneyNoBreak } from "../domain/format";
 import { useNewOrder } from "../features/new-order/NewOrderProvider";
 import { Button, ErrorNote, Notice, PageHeader, Panel, SkeletonRows } from "../ui";
@@ -9,6 +9,7 @@ import { OrderBook } from "./OrderBook";
 export function Orders() {
   const { t } = useTranslation();
   const orders = useOrders();
+  const day = useDay();
   const [params, setParams] = useSearchParams();
   const needle = (params.get("q") ?? "").trim().toLowerCase();
   const newOrder = useNewOrder();
@@ -45,7 +46,13 @@ export function Orders() {
 
       <Panel
         title={t("orders.panel")}
-        note={orders.data ? t("orders.panelNote", { count: shown.length }) : undefined}
+        note={
+          orders.data
+            ? needle
+              ? t("orders.panelNote", { count: shown.length })
+              : t("orders.latestOf", { count: rows.length, total: day.data?.orders ?? rows.length })
+            : undefined
+        }
       >
         {fresh ? (
           <Notice dismissLabel={t("newOrder.dismiss")} onDismiss={newOrder.dismiss}>

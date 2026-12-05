@@ -80,7 +80,7 @@ export const ar: Resources = {
       fieldBoard: "لوحة الميدان",
       fieldBoardNote: "{{start}}:00 – {{end}}:00 · {{count}} خط",
       orderBook: "دفتر الطلبات",
-      orderBookNote: "{{count}} طلب مسجل اليوم",
+      orderBookNote: "أحدث {{count}} من {{total}} طلبًا اليوم",
       needsDecision: "قرارات معلقة",
       needsDecisionNote: "{{count}} مفتوح",
       stockCover: "تغطية المخزون",
@@ -120,6 +120,7 @@ export const ar: Resources = {
     },
   },
   orders: {
+    latestOf: "أحدث {{count}} من {{total}}",
     matched_one: "طلب واحد يطابق \u201c{{query}}\u201d",
     matched_other: "{{count}} طلبات تطابق \u201c{{query}}\u201d",
     clearMatch: "امسح المطابقة",
@@ -312,6 +313,8 @@ export const ar: Resources = {
     },
   },
   export: {
+    orderBlock: "الطلبات المدرجة",
+    latestOf: "أحدث {{count}} من {{total}}",
     heading: "أفوكادو · كشف يوم المستودع",
     date: "التاريخ",
     cycle: "الدورة",
