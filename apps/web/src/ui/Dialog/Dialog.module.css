@@ -2,7 +2,10 @@
   position: fixed;
   inset: 0;
   z-index: 50;
-  background: rgb(7 21 17 / 0.55);
+  /* Deeper than a content-area scrim needs to be: the shell header and rail are
+     already near-black pine, so at 0.55 they read as untouched while the pale
+     content column visibly greys. At 0.66 the whole frame recedes together. */
+  background: rgb(7 21 17 / 0.66);
 }
 
 .panel {
