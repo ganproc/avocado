@@ -36,3 +36,7 @@
 .body {
   min-width: 0;
 }
+
+.padded {
+  padding: var(--s3) var(--s4) var(--s4);
+}

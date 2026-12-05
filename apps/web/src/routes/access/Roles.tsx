@@ -39,6 +39,7 @@ function RoleEditor({ role, onDeleted }: { role: RoleRow; onDeleted: (name: stri
 
   return (
     <Panel
+      padded
       title={role.name}
       note={role.system ? <Pill tone="info">{t("roles.system")}</Pill> : undefined}
       actions={

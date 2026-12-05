@@ -328,6 +328,22 @@ Both screens are operated by people and by agents, so every control says what it
 - The role list is a set of buttons, the selected one marked with `aria-current`, so the list is reachable by role and by
   keyboard.
 
+### 7.6 Page geometry
+
+Both screens take their frame from the shared components, so they sit on the same grid as the other screens:
+
+- `PageHeader` for the title, the one line of context and the primary action.
+- `Panel` for every box. The panel head insets its title and its actions by 16px. A panel whose body is a table is left
+  full-bleed, because the table supplies its own 16px row inset. A panel whose body is fields or a matrix takes
+  `padded`, which insets the body by 12px at the top and 16px on the other three sides.
+- The role list is a row list: the items are full-bleed, and each item insets its own contents by 16px, so its text
+  starts on the same line as the panel title above it.
+- A notice at page level lines its text up with the page title column and its dismiss control with the page action
+  column. `Notice` defaults to this; a notice inside a panel takes `align="panel"` to keep the panel's 16px inset.
+
+Measured at 1440: page inset 24px, page title column at 268px, panel border at 268px, panel title and body content at
+284px, table cells at 284px.
+
 ## 8. Development identity switcher
 
 Without a backend there is nothing to sign in against, so the acting identity is chosen in the interface. The switcher

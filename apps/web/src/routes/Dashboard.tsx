@@ -231,7 +231,7 @@ export function Dashboard() {
             }
           >
             {logged ? (
-              <Notice dismissLabel={t("newOrder.dismiss")} onDismiss={() => setLogged(null)}>
+              <Notice align="panel" dismissLabel={t("newOrder.dismiss")} onDismiss={() => setLogged(null)}>
                 {t("visit.logged", { outlet: isolate(keepWhole(logged)) })}
               </Notice>
             ) : null}
@@ -269,7 +269,7 @@ export function Dashboard() {
             }
           >
             {fresh ? (
-              <Notice dismissLabel={t("newOrder.dismiss")} onDismiss={newOrder.dismiss}>
+              <Notice align="panel" dismissLabel={t("newOrder.dismiss")} onDismiss={newOrder.dismiss}>
                 {t("newOrder.created", {
                 id: isolate(fresh.id),
                 outlet: isolate(keepWhole(fresh.outlet)),

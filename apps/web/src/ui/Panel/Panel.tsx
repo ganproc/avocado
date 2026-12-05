@@ -10,10 +10,12 @@ export interface PanelProps {
   actions?: ReactNode;
   className?: string;
   bodyClassName?: string;
+  /** The body inset, for panels whose content is not a full-bleed table. */
+  padded?: boolean;
   children: ReactNode;
 }
 
-export function Panel({ title, note, actions, className, bodyClassName, children }: PanelProps) {
+export function Panel({ title, note, actions, className, bodyClassName, padded, children }: PanelProps) {
   return (
     <section className={cx(s.panel, className)}>
       <header className={s.head}>
@@ -27,7 +29,7 @@ export function Panel({ title, note, actions, className, bodyClassName, children
           <div className={s.note}>{note}</div>
         ) : null}
       </header>
-      <div className={cx(s.body, bodyClassName)}>{children}</div>
+      <div className={cx(s.body, padded && s.padded, bodyClassName)}>{children}</div>
     </section>
   );
 }

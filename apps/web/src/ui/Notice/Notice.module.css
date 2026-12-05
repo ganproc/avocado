@@ -2,15 +2,17 @@
   display: flex;
   align-items: center;
   gap: var(--s3);
-  /* Full bleed across the panel, so it reads as a line of the table's header
-     rather than a card floating inside it. */
-  padding: var(--s2) var(--s4);
+  padding: var(--s2) 0;
   background: var(--sage-100);
   border-block-end: 1px solid var(--line);
   font-size: var(--fs-13);
   color: var(--ink);
   /* A pathologically long name still breaks instead of overflowing. */
   overflow-wrap: anywhere;
+}
+
+.panel {
+  padding-inline: var(--s4);
 }
 
 .text {
