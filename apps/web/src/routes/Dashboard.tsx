@@ -1,9 +1,9 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useDay, useExceptions, useOrders, useReceivables, useRoutes, useStock } from "../api/queries";
-import type { AgingBucket, Order, Receivable, RouteRun, StockRow, StockState } from "../domain/types";
+import type { AgingBucket, Receivable, RouteRun, StockRow, StockState } from "../domain/types";
 import { clock, longDate, money, moneyCompact, number, percent } from "../domain/format";
-import { orderStatus, routeStatus } from "../domain/status";
+import { routeStatus } from "../domain/status";
 import { ColumnChart } from "../charts/ColumnChart";
 import { HourStrip } from "../charts/HourStrip";
 import {
@@ -18,14 +18,11 @@ import {
   SkeletonBlock,
   SkeletonLine,
   SkeletonRows,
-  TBody,
-  TD,
-  TH,
-  THead,
-  TR,
-  Table,
   cx,
 } from "../ui";
+import { useNewOrder } from "../features/new-order/NewOrderProvider";
+import { Notice } from "../ui";
+import { OrderBook } from "./OrderBook";
 import s from "./Dashboard.module.css";
 
 const bucketSwatch: Record<AgingBucket, string> = {
@@ -70,6 +67,8 @@ export function Dashboard() {
   const stock = useStock();
   const receivables = useReceivables();
   const orders = useOrders();
+  const newOrder = useNewOrder();
+  const fresh = newOrder.lastCreated;
 
   const now = day.data
     ? Number(day.data.nowLabel.slice(0, 2)) + Number(day.data.nowLabel.slice(3, 5)) / 60
@@ -97,7 +96,9 @@ export function Dashboard() {
           <>
             <Button variant="quiet">{t("dashboard.actions.logVisit")}</Button>
             <Button>{t("dashboard.actions.exportDay")}</Button>
-            <Button variant="primary">{t("dashboard.actions.newOrder")}</Button>
+            <Button variant="primary" onClick={newOrder.open}>
+              {t("dashboard.actions.newOrder")}
+            </Button>
           </>
         }
       />
@@ -230,7 +231,12 @@ export function Dashboard() {
             title={t("dashboard.panels.orderBook")}
             note={orders.data ? t("dashboard.panels.orderBookNote", { count: orders.data.length }) : undefined}
           >
-            {orders.data ? <OrderTable rows={orders.data} /> : <SkeletonRows rows={6} />}
+            {fresh ? (
+              <Notice dismissLabel={t("newOrder.dismiss")} onDismiss={newOrder.dismiss}>
+                {t("newOrder.created", { id: fresh.id, outlet: fresh.outlet, value: money(fresh.value) })}
+              </Notice>
+            ) : null}
+            {orders.data ? <OrderBook rows={orders.data} freshId={fresh?.id ?? null} /> : <SkeletonRows rows={6} />}
           </Panel>
         </div>
 
@@ -421,57 +427,3 @@ function Aging({ rows }: { rows: Receivable[] }) {
   );
 }
 
-function OrderTable({ rows }: { rows: Order[] }) {
-  const { t } = useTranslation();
-  return (
-    <Table className={s.ordersTable}>
-      <THead>
-        <TR>
-          <TH className={s.colTime}>{t("dashboard.table.time")}</TH>
-          <TH className={s.colOrder}>{t("dashboard.table.order")}</TH>
-          <TH className={s.colOutlet}>{t("dashboard.table.outlet")}</TH>
-          <TH className={s.colRep}>{t("dashboard.table.rep")}</TH>
-          <TH className={s.colRoute}>{t("dashboard.table.route")}</TH>
-          <TH align="end" className={s.colLines}>
-            {t("dashboard.table.lines")}
-          </TH>
-          <TH align="end" className={s.colValue}>
-            {t("dashboard.table.value")}
-          </TH>
-          <TH className={s.colStatus}>{t("dashboard.table.status")}</TH>
-        </TR>
-      </THead>
-      <TBody>
-        {rows.map((order) => {
-          const face = orderStatus[order.status];
-          return (
-            <TR key={order.id}>
-              <TD mono className={s.colTime}>
-                {clock(order.placedAt)}
-              </TD>
-              <TD mono className={s.colOrder}>
-                {order.id}
-              </TD>
-              <TD emphasis="strong" className={s.colOutlet}>
-                {order.outlet}
-              </TD>
-              <TD className={s.colRep}>{order.rep}</TD>
-              <TD emphasis="dim" className={s.colRoute}>
-                {order.route}
-              </TD>
-              <TD align="end" mono className={s.colLines}>
-                {order.lines}
-              </TD>
-              <TD align="end" mono emphasis="strong" className={s.colValue}>
-                {money(order.value)}
-              </TD>
-              <TD className={s.colStatus}>
-                <Pill tone={face.tone}>{t(face.labelKey)}</Pill>
-              </TD>
-            </TR>
-          );
-        })}
-      </TBody>
-    </Table>
-  );
-}

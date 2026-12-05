@@ -1,0 +1,65 @@
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgb(7 21 17 / 0.55);
+}
+
+.panel {
+  position: fixed;
+  z-index: 51;
+  /* inset + auto margins centre it without a transform: a transformed ancestor
+     would become the containing block for the popups inside the form. */
+  inset: 0;
+  margin: auto;
+  block-size: max-content;
+  display: flex;
+  flex-direction: column;
+  inline-size: min(520px, calc(100vw - var(--s6)));
+  max-block-size: calc(100vh - var(--s8));
+  background: var(--bone);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  color: var(--ink);
+  overflow: auto;
+}
+
+.head {
+  padding: var(--s5) var(--s5) 0;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--fs-20);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.description {
+  margin: 6px 0 0;
+  max-inline-size: 46ch;
+  font-size: var(--fs-13);
+  line-height: 1.45;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+.body {
+  padding: var(--s4) var(--s5);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s2);
+  padding: var(--s3) var(--s5);
+  border-block-start: 1px solid var(--sage-200);
+  background: var(--bone-2);
+}
+
+/* Arabic sits smaller at these sizes. */
+:global([dir="rtl"]) .description {
+  font-size: var(--fs-14);
+}

@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
   DaySummary,
   ExceptionItem,
@@ -7,7 +7,7 @@ import type {
   RouteRun,
   StockRow,
 } from "../domain/types";
-import { getJson } from "./client";
+import { getJson, postJson } from "./client";
 
 export const dayQuery = {
   queryKey: ["day"],
@@ -38,6 +38,25 @@ export const exceptionsQuery = {
   queryKey: ["exceptions"],
   queryFn: () => getJson<ExceptionItem[]>("/api/exceptions"),
 };
+
+/** What the new-order form sends; the server owns the id, the time and the status. */
+export interface NewOrderInput {
+  outlet: string;
+  rep: string;
+  lines: number;
+  value: number;
+}
+
+export function useCreateOrder() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: NewOrderInput) => postJson<Order>("/api/orders", input),
+    onSuccess: (order) => {
+      client.setQueryData<Order[]>(["orders"], (rows) => (rows ? [...rows, order] : [order]));
+      void client.invalidateQueries({ queryKey: ["orders"] });
+    },
+  });
+}
 
 export function useDay() {
   return useQuery(dayQuery);

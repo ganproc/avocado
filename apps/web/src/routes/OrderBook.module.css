@@ -1,0 +1,78 @@
+.ordersTable {
+  min-width: 0;
+}
+
+/* The order just written, so it is findable in a full book. */
+.fresh td {
+  background: var(--sage-100);
+}
+
+@media (max-width: 900px) {
+  .ordersTable .colOrder,
+  .ordersTable .colRep,
+  .ordersTable .colRoute,
+  .ordersTable .colLines {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .ordersTable {
+    display: block;
+    width: 100%;
+  }
+
+  .ordersTable thead {
+    display: none;
+  }
+
+  .ordersTable tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .ordersTable tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "outlet value"
+      "time status";
+    gap: 3px var(--s2);
+    padding: 9px var(--s4);
+    border-bottom: 1px solid var(--sage-200);
+  }
+
+  .ordersTable tbody tr:last-child {
+    border-bottom: none;
+  }
+
+  .ordersTable td {
+    display: block;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+  }
+
+  .ordersTable td.colOutlet {
+    grid-area: outlet;
+    font-weight: 500;
+  }
+
+  .ordersTable td.colValue {
+    grid-area: value;
+    text-align: end;
+    font-weight: 500;
+  }
+
+  .ordersTable td.colTime {
+    grid-area: time;
+    font-size: var(--fs-11);
+    color: var(--ink-3);
+    align-self: center;
+  }
+
+  .ordersTable td.colStatus {
+    grid-area: status;
+    justify-self: end;
+  }
+}

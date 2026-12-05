@@ -1,0 +1,32 @@
+.form {
+  display: grid;
+  gap: var(--s4);
+  --select-popup-min: 200px;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s3);
+}
+
+.derived {
+  margin: 0;
+  padding-block-start: var(--s3);
+  border-block-start: 1px solid var(--sage-200);
+  font-size: var(--fs-12);
+  color: var(--ink-3);
+}
+
+.submitError {
+  margin: 0;
+  font-size: var(--fs-12);
+  color: var(--clay);
+}
+
+@media (max-width: 560px) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

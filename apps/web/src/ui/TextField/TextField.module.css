@@ -1,0 +1,86 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.label {
+  font-size: var(--fs-11);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.control {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding-inline: 10px;
+  height: 34px;
+  background: var(--bone);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  transition: border-color 120ms var(--ease), box-shadow 120ms var(--ease);
+}
+
+.control:hover {
+  border-color: var(--ink-3);
+}
+
+.control:focus-within {
+  border-color: var(--pine-500);
+  box-shadow: 0 0 0 2px rgb(47 111 89 / 0.18);
+}
+
+.controlInvalid {
+  border-color: var(--clay);
+}
+
+.controlInvalid:focus-within {
+  border-color: var(--clay);
+  box-shadow: 0 0 0 2px rgb(156 53 36 / 0.16);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: var(--fs-13);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.input:focus {
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--ink-3);
+}
+
+.suffix {
+  font-size: var(--fs-11);
+  color: var(--ink-3);
+  letter-spacing: 0.04em;
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--fs-11);
+  color: var(--ink-3);
+}
+
+.error {
+  margin: 0;
+  font-size: var(--fs-11);
+  color: var(--clay);
+}
+
+/* Arabic needs the extra pixel at this size. */
+:global([dir="rtl"]) .input {
+  font-size: var(--fs-14);
+}

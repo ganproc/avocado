@@ -1,7 +1,9 @@
 import {
   SelectContent,
+  SelectInput,
   SelectItem,
   SelectItemText,
+  SelectList,
   Select as SelectRoot,
   SelectTrigger,
   SelectValue,
@@ -23,6 +25,11 @@ export interface SelectProps<T extends string> {
   onChange: (value: T) => void;
   /** `chrome` sits on the dark header, `surface` on the workspace ground. */
   variant?: "chrome" | "surface";
+  /** Marks the trigger invalid and shows the message under it. */
+  error?: string;
+  /** Adds a filter field above the list, for lists too long to scan. */
+  searchable?: boolean;
+  searchPlaceholder?: string;
   className?: string;
 }
 
@@ -36,8 +43,17 @@ export function Select<T extends string>({
   options,
   onChange,
   variant = "surface",
+  error,
+  searchable = false,
+  searchPlaceholder,
   className,
 }: SelectProps<T>) {
+  const items = options.map((option) => (
+    <SelectItem key={option.value} value={option.value} className={s.item}>
+      <SelectItemText>{option.label}</SelectItemText>
+    </SelectItem>
+  ));
+
   return (
     <div className={cx(s.field, s[variant], className)}>
       <SelectRoot<T>
@@ -47,20 +63,39 @@ export function Select<T extends string>({
         }}
         items={options.map((option) => ({ value: option.value, label: option.label }))}
       >
-        <SelectTrigger className={s.trigger} aria-label={label}>
+        <SelectTrigger
+          className={cx(s.trigger, error && s.triggerInvalid)}
+          aria-label={label}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${label}-error` : undefined}
+        >
           <SelectValue />
           <span className={s.chevron} aria-hidden="true">
             <IconChevron />
           </span>
         </SelectTrigger>
         <SelectContent className={s.popup} sideOffset={6}>
-          {options.map((option) => (
-            <SelectItem key={option.value} value={option.value} className={s.item}>
-              <SelectItemText>{option.label}</SelectItemText>
-            </SelectItem>
-          ))}
+          {searchable ? (
+            <div className={s.searchRow}>
+              <SelectInput
+                className={s.searchInput}
+                aria-label={label}
+                placeholder={searchPlaceholder ?? label}
+              />
+            </div>
+          ) : null}
+          {searchable ? (
+            <SelectList className={s.list}>{items}</SelectList>
+          ) : (
+            items
+          )}
         </SelectContent>
       </SelectRoot>
+      {error ? (
+        <p className={s.error} id={`${label}-error`} role="alert">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }

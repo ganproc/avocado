@@ -1,7 +1,9 @@
 .field {
   position: relative;
   display: inline-flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
 }
 
 .trigger {
@@ -13,6 +15,16 @@
   font: inherit;
   text-align: start;
   transition: background 120ms var(--ease), border-color 120ms var(--ease);
+}
+
+.triggerInvalid {
+  border-color: var(--clay);
+}
+
+.error {
+  margin: 0;
+  font-size: var(--fs-11);
+  color: var(--clay);
 }
 
 .chevron {
@@ -38,12 +50,22 @@
   border-color: var(--pine-700);
 }
 
-.chrome .chevron {
+.chrome .triggerInvalid {
+  border-color: var(--clay);
+}
+
+.error {
+  margin: 0;
+  font-size: var(--fs-11);
+  color: var(--clay);
+}
+
+.chevron {
   color: var(--pine-300);
 }
 
 .surface .trigger {
-  height: 32px;
+  height: 34px;
   padding-inline: 10px 28px;
   background: var(--bone);
   border: 1px solid var(--line-2);
@@ -56,7 +78,17 @@
   border-color: var(--ink-3);
 }
 
-.surface .chevron {
+.surface .triggerInvalid {
+  border-color: var(--clay);
+}
+
+.error {
+  margin: 0;
+  font-size: var(--fs-11);
+  color: var(--clay);
+}
+
+.chevron {
   color: var(--ink-3);
 }
 
@@ -68,7 +100,12 @@
 /* The list floats over the page, so it gets the one shadow in the app. */
 .popup {
   z-index: 40;
-  min-inline-size: 150px;
+  /* The list floats free of the trigger, so a form that needs a wider list
+     sets --select-popup-min on an ancestor. */
+  min-inline-size: var(--select-popup-min, 150px);
+  max-block-size: min(320px, calc(100vh - 120px));
+  overflow: auto;
+  overscroll-behavior: contain;
   padding: var(--s1);
   background: var(--bone);
   border: 1px solid var(--line-2);
@@ -86,6 +123,34 @@
   padding: 6px var(--s2);
   border-radius: var(--radius);
   cursor: pointer;
+}
+
+.searchRow {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  padding: 2px 2px var(--s1);
+  background: var(--bone);
+}
+
+.searchInput {
+  inline-size: 100%;
+  block-size: 30px;
+  padding-inline: var(--s2);
+  background: var(--bone-2);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: var(--fs-12);
+  color: var(--ink);
+}
+
+.searchInput::placeholder {
+  color: var(--ink-3);
+}
+
+.list {
+  display: block;
 }
 
 .item[data-highlighted] {

@@ -1,0 +1,26 @@
+.notice {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  /* Full bleed across the panel, so it reads as a line of the table's header
+     rather than a card floating inside it. */
+  padding: var(--s2) var(--s4);
+  background: var(--sage-100);
+  border-block-end: 1px solid var(--line);
+  font-size: var(--fs-13);
+  color: var(--ink);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.dismiss {
+  flex: none;
+  color: var(--ink-3);
+}
+
+.dismiss:hover {
+  color: var(--ink);
+}
