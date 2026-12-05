@@ -11,6 +11,18 @@ let sequence = 429;
 
 const stops = routes.flatMap((route) => route.stops.map((stop) => ({ route, stop })));
 
+/**
+ * The book keeps the depot's wall clock, the same shape as the seed rows
+ * (`2026-12-05T09:12:00`). A UTC stamp would print two hours early in Cairo.
+ */
+function wallClock(now: Date): string {
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return (
+    `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}` +
+    `T${pad(now.getHours())}:${pad(now.getMinutes())}:00`
+  );
+}
+
 export const handlers = [
   http.get("/api/day", async () => {
     await latency();
@@ -40,7 +52,7 @@ export const handlers = [
     sequence += 1;
     const order: Order = {
       id: `SO-2412-0${sequence}`,
-      placedAt: new Date().toISOString(),
+      placedAt: wallClock(new Date()),
       outlet,
       channel: match?.stop.channel ?? "Supermarket",
       rep,

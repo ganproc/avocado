@@ -22,6 +22,10 @@ export const routesQuery = {
 export const ordersQuery = {
   queryKey: ["orders"],
   queryFn: () => getJson<Order[]>("/api/orders"),
+  // The book is a chronological list, so it reads by time however the rows
+  // arrive: an order written now belongs among the rows it was placed with,
+  // not at the bottom.
+  select: (rows: Order[]) => [...rows].sort((a, b) => a.placedAt.localeCompare(b.placedAt)),
 };
 
 export const stockQuery = {
