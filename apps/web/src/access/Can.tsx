@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { usePermission } from "./AccessContext";
 import type { Permission } from "./registry";
 
-/** Renders its children only when the acting user holds the permission. */
 export function Can({
   permission,
   fallback = null,

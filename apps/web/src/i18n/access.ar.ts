@@ -95,6 +95,12 @@ export const usersAr: typeof usersEn = {
   saved: "تم حفظ {{name}}.",
   disable: "تعطيل",
   enable: "تفعيل",
+  editNamed: "تعديل {{name}}",
+  disableNamed: "تعطيل {{name}}",
+  enableNamed: "تفعيل {{name}}",
+  disableAgent: "يعطّل {{name}} فلا يملك بعدها أي صلاحيات",
+  fieldName: "اسم المستخدم",
+  fieldEmail: "بريد المستخدم",
 };
 
 export const rolesAr: typeof rolesEn = {
@@ -124,4 +130,7 @@ export const rolesAr: typeof rolesEn = {
   deleteNote: "لا يمكن التراجع عن حذف الدور.",
   deleteConfirm: "حذف الدور",
   deleted: "تم حذف {{name}}.",
+  deleteAgent: "يحذف دور {{name}}",
+  newName: "اسم الدور الجديد",
+  newDescription: "وصف الدور الجديد",
 };

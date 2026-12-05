@@ -109,6 +109,7 @@
   margin: 0;
   color: var(--ink-3);
   font-size: var(--fs-13);
+  text-wrap: pretty;
 }
 
 .error {

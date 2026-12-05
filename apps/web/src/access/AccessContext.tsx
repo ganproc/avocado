@@ -12,7 +12,6 @@ export interface Access {
   user: User;
   roles: Role[];
   permissions: ReadonlySet<Permission>;
-  /** True when acting as a role preview rather than as a person. */
   preview: boolean;
   can: (permission: Permission) => boolean;
   canAll: (...permissions: Permission[]) => boolean;
@@ -34,11 +33,6 @@ function build(me: Me): Access {
   };
 }
 
-/**
- * Who is acting and what they may do. The answer comes from `/api/me`, and it
- * is refetched whenever a role or user changes, so every mounted check follows
- * an edit without a reload.
- */
 export function AccessProvider({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const acting = useActing();

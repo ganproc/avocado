@@ -6,7 +6,6 @@ import { Button, Checkbox, Dialog, TextField } from "../../ui";
 import { reasonFor } from "./errors";
 import s from "./access.module.css";
 
-/** Adds a user, or edits the name and roles of one. The email is fixed once set. */
 export function UserDialog({ user, roles, onClose, onDone }: { user?: User; roles: Role[]; onClose: () => void; onDone: (name: string) => void }) {
   const { t } = useTranslation();
   const create = useCreateUser();
@@ -49,14 +48,14 @@ export function UserDialog({ user, roles, onClose, onDone }: { user?: User; role
       }
     >
       <div className={s.form}>
-        <TextField label={t("users.name")} name="user-name" value={name} onChange={setName} autoFocus />
+        <TextField label={t("users.fieldName")} name="user-name" value={name} onChange={setName} autoFocus />
         {user ? (
           <div className={s.field}>
             <span className={s.label}>{t("users.email")}</span>
             <p className={s.hint}>{user.email}</p>
           </div>
         ) : (
-          <TextField label={t("users.email")} name="user-email" value={email} onChange={setEmail} placeholder="name@company.com" />
+          <TextField label={t("users.fieldEmail")} name="user-email" value={email} onChange={setEmail} placeholder="name@company.com" />
         )}
         <div className={s.field}>
           <span className={s.label}>{t("users.roles")}</span>

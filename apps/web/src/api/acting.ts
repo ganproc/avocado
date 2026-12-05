@@ -1,12 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-/**
- * The identity the app is acting as. Without a backend there is nothing to
- * sign in against, so it is chosen in the header and held in sessionStorage:
- * a reload keeps the identity while the data resets, like all mock state.
- *
- * A person is a user id; a role preview is `role:<roleId>`.
- */
+// Held in sessionStorage so a reload keeps the identity while the mock data resets.
 const KEY = "avocado.acting";
 export const DEFAULT_ACTING = "u-hana";
 

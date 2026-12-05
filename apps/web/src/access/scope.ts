@@ -1,8 +1,4 @@
-/**
- * Permissions say whether an operation is allowed; scope says over which
- * records. The two are evaluated independently. Scope is a stub for now: every
- * user sees everything, and no screen filters by it yet.
- */
+// Permissions say whether an action is allowed; scope says over which records. Stubbed: every user sees everything.
 export type Scope =
   | { kind: "all" }
   | { kind: "depots"; depotIds: string[] }

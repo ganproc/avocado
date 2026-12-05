@@ -1,6 +1,5 @@
 import type { Permission } from "./registry";
 
-/** The places a person can land, in the order the rail lists them. */
 export const DESTINATIONS: ReadonlyArray<{ to: string; permission: Permission }> = [
   { to: "/", permission: "dashboard:view" },
   { to: "/orders", permission: "orders:view" },

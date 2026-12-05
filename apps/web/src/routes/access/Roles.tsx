@@ -14,7 +14,6 @@ function sameSet(a: readonly string[], b: readonly string[]) {
   return a.length === b.length && a.every((value) => b.includes(value));
 }
 
-/** One role's name, description and permission matrix, with its own draft. */
 function RoleEditor({ role, onDeleted }: { role: RoleRow; onDeleted: (name: string) => void }) {
   const { t } = useTranslation();
   const { can } = useAccess();
@@ -107,6 +106,7 @@ function RoleEditor({ role, onDeleted }: { role: RoleRow; onDeleted: (name: stri
               <Button onClick={() => setConfirm(false)}>{t("common.cancel")}</Button>
               <Button
                 variant="primary"
+                data-agent-confirm={t("roles.deleteAgent", { name: role.name })}
                 disabled={remove.isPending}
                 onClick={() =>
                   remove.mutate(role.id, {
@@ -169,13 +169,13 @@ export function Roles() {
             <ul className={s.roleList}>
               {rows.map((role) => (
                 <li key={role.id}>
-                  <button type="button" className={s.roleItem} aria-current={current?.id === role.id} onClick={() => setSelected(role.id)}>
+                  <Button variant="bare" className={s.roleItem} aria-current={current?.id === role.id} onClick={() => setSelected(role.id)}>
                     <span>{role.name}</span>
                     <span className={s.roleMeta}>
                       {role.system ? <Pill tone="info">{t("roles.system")}</Pill> : null}
                       <span>{t("roles.members", { count: role.members })}</span>
                     </span>
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>

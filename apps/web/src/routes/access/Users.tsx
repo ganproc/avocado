@@ -73,10 +73,17 @@ export function Users() {
       align: "end",
       cell: (row) => (
         <span className={s.rowActions}>
-          <Button size="sm" onClick={() => setDialog({ user: row })}>
+          <Button size="sm" aria-label={t("users.editNamed", { name: row.name })} onClick={() => setDialog({ user: row })}>
             {t("users.edit")}
           </Button>
-          <Button size="sm" variant="quiet" disabled={update.isPending} onClick={() => flip(row)}>
+          <Button
+            size="sm"
+            variant="quiet"
+            aria-label={t(row.status === "active" ? "users.disableNamed" : "users.enableNamed", { name: row.name })}
+            data-agent-confirm={row.status === "active" ? t("users.disableAgent", { name: row.name }) : undefined}
+            disabled={update.isPending}
+            onClick={() => flip(row)}
+          >
             {row.status === "active" ? t("users.disable") : t("users.enable")}
           </Button>
         </span>

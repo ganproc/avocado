@@ -316,6 +316,18 @@ System roles render read-only with a visible marker. Each role shows its member 
 `GET /api/me` returns the user, their roles and the resolved permission list; the web app uses it to seed
 `AccessProvider`.
 
+### 7.5 Agent-addressable controls
+
+Both screens are operated by people and by agents, so every control says what it acts on:
+
+- A row action carries a label naming its record, such as "Edit Karim Nabil" and "Disable Karim Nabil", because a table
+  of identically labelled buttons cannot be told apart by name.
+- A destructive control carries `data-agent-confirm` with the effect in words, such as "Deletes the Auditor role" and
+  "Disables Karim Nabil, who then holds no permissions". The control that opens the confirmation dialog stays plain; the
+  button inside the dialog carries the marker.
+- The role list is a set of buttons, the selected one marked with `aria-current`, so the list is reachable by role and by
+  keyboard.
+
 ## 8. Development identity switcher
 
 Without a backend there is nothing to sign in against, so the acting identity is chosen in the interface. The switcher

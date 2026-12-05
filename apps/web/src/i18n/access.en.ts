@@ -93,6 +93,12 @@ export const usersEn = {
   saved: "{{name}} was saved.",
   disable: "Disable",
   enable: "Enable",
+  editNamed: "Edit {{name}}",
+  disableNamed: "Disable {{name}}",
+  enableNamed: "Enable {{name}}",
+  disableAgent: "Disables {{name}}, who then holds no permissions",
+  fieldName: "Name of the user",
+  fieldEmail: "Email of the user",
 };
 
 export const rolesEn = {
@@ -122,4 +128,7 @@ export const rolesEn = {
   deleteNote: "Deleting a role cannot be undone.",
   deleteConfirm: "Delete role",
   deleted: "{{name}} was deleted.",
+  deleteAgent: "Deletes the {{name}} role",
+  newName: "Name of the new role",
+  newDescription: "Description of the new role",
 };

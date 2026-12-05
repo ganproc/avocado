@@ -1,11 +1,6 @@
 import type { Permission } from "./registry";
 import type { Role, User } from "./types";
 
-/**
- * The effective permissions of a user: the union of every role they hold. A
- * disabled user holds none. Pure, so the same function serves the web app and
- * the mock API.
- */
 export function resolvePermissions(user: Pick<User, "status" | "roleIds">, roles: readonly Role[]): Permission[] {
   if (user.status === "disabled") return [];
   const held = new Set(user.roleIds);

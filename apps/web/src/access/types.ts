@@ -5,7 +5,6 @@ export interface Role {
   name: string;
   description: string;
   permissions: Permission[];
-  /** System roles cannot be edited or deleted. */
   system: boolean;
 }
 
@@ -19,11 +18,9 @@ export interface User {
   roleIds: string[];
 }
 
-/** What `GET /api/me` returns: the acting user, their roles and what they may do. */
 export interface Me {
   user: User;
   roles: Role[];
   permissions: Permission[];
-  /** True when the identity is a role preview rather than a person. */
   preview: boolean;
 }

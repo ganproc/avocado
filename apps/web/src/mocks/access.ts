@@ -24,7 +24,6 @@ interface Actor {
   preview: boolean;
 }
 
-/** Who is asking. A role preview is a synthetic user holding exactly that role. */
 function actorOf(request: Request): Actor | null {
   const id = request.headers.get("x-avocado-user");
   if (!id) return null;
@@ -43,12 +42,7 @@ function actorOf(request: Request): Actor | null {
 const refuse = (status: number, error: string, extra: Record<string, unknown> = {}) =>
   HttpResponse.json({ error, message: error, ...extra }, { status });
 
-/**
- * The check every endpoint makes first. `null` lets the request through; a
- * response is the refusal to return: 401 without a known user, 403 for a
- * disabled one, 403 naming the permission when it is not held. Pass no
- * permission for shell data any known, active user may read.
- */
+// null lets the request through; a response is the refusal. No permission means shell data any active user may read.
 export function authorize(request: Request, permission?: Permission): Response | null {
   const actor = actorOf(request);
   if (!actor) return refuse(401, "unauthenticated");
@@ -65,7 +59,6 @@ const admins = (candidates: readonly User[], pool: readonly Role[]) =>
     return held.includes("users:manage") && held.includes("roles:manage");
   });
 
-/** At least one active user must always be able to manage users and roles. */
 const keepsAnAdmin = (nextUsers: readonly User[], nextRoles: readonly Role[]) => admins(nextUsers, nextRoles).length > 0;
 
 const nameTaken = (list: readonly { name: string; id: string }[], name: string, except?: string) =>

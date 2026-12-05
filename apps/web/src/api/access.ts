@@ -35,7 +35,6 @@ export function useUsers(enabled: boolean) {
   return useQuery({ ...usersQuery, enabled });
 }
 
-/** Whatever changes who may do what refreshes the acting user's own view too. */
 function useRefreshAccess() {
   const client = useQueryClient();
   return () => {

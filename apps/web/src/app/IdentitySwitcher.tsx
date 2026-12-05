@@ -14,11 +14,6 @@ const initials = (name: string) =>
     .map((part) => part[0]?.toUpperCase() ?? "")
     .join("");
 
-/**
- * Development identity switcher: walk the app as any person, or preview a
- * role no one holds yet. It changes who the requests are made as and nothing
- * else; every check still runs. It goes away with the mock API.
- */
 export function IdentitySwitcher() {
   const { t } = useTranslation();
   const client = useQueryClient();

@@ -1,7 +1,3 @@
-/**
- * Every permission the product knows, declared once. The `Permission` type is
- * derived from this list, so a string that is not here does not compile.
- */
 export const PERMISSION_GROUPS = [
   "views",
   "orders",
@@ -48,7 +44,7 @@ export function isPermission(value: unknown): value is Permission {
   return typeof value === "string" && known.has(value);
 }
 
-/** i18next reads ":" as a namespace separator, so labels are keyed with "_". */
+// i18next reads ":" as a namespace separator, so labels are keyed with "_".
 export function permissionKey(permission: Permission): string {
   return permission.replace(":", "_");
 }

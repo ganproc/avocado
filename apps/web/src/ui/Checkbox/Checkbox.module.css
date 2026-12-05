@@ -7,9 +7,6 @@
   cursor: pointer;
 }
 
-.bare {
-  align-items: center;
-}
 
 .disabled {
   cursor: default;
