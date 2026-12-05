@@ -102,8 +102,18 @@
     display: none;
   }
 
+  /* Search is the way into three screens, so it stays on small screens,
+     on its own row under the brand. */
+  .hdr {
+    flex-wrap: wrap;
+    padding-block: var(--s2);
+  }
+
   .search {
-    display: none;
+    order: 3;
+    flex: 1 1 100%;
+    max-width: none;
+    margin-inline-start: 0;
   }
 
   .locale {

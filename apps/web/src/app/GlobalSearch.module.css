@@ -1,0 +1,81 @@
+.wrap {
+  position: relative;
+  inline-size: 100%;
+}
+
+.results {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(100% + 6px);
+  z-index: 40;
+  max-block-size: 60vh;
+  overflow: auto;
+  background: var(--bone);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  box-shadow: 0 12px 32px rgb(7 21 17 / 18%);
+}
+
+.groups {
+  display: flex;
+  flex-direction: column;
+  padding: var(--s2) 0;
+}
+
+.group + .group {
+  border-block-start: 1px solid var(--line);
+  margin-block-start: var(--s2);
+  padding-block-start: var(--s2);
+}
+
+.groupTitle {
+  margin: 0;
+  padding: 4px var(--s4);
+  font-size: var(--fs-11);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.hit {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: 7px var(--s4);
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.hit:hover,
+.hit:focus-visible {
+  background: var(--sage-100);
+}
+
+.hitLabel {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hitDetail {
+  flex: none;
+  font-size: var(--fs-12);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.state {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--s4);
+  font-size: var(--fs-13);
+  color: var(--ink-2);
+}
+
+.state strong {
+  color: var(--ink);
+  font-weight: 500;
+}

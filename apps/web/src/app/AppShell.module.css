@@ -21,7 +21,9 @@
 @media (max-width: 900px) {
   .shell {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: var(--header-h) auto minmax(0, 1fr);
+    /* The header wraps to two rows down here, so the shell cannot assume a
+       fixed height for it. */
+    grid-template-rows: auto auto minmax(0, 1fr);
   }
 
   .main {

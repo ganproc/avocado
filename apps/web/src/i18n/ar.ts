@@ -6,6 +6,14 @@ export const ar: Resources = {
     tagline: "التحكم في التوزيع",
   },
   header: {
+    groups: {
+      outlets: "المنافذ",
+      orders: "الطلبات",
+      skus: "الأصناف",
+    },
+    searching: "جارٍ البحث\u2026",
+    noMatch: "لا شيء يطابق",
+    noMatchBody: "جرّب اسم منفذ أو رقم طلب أو صنفًا.",
     search: "ابحث في المنافذ والطلبات والأصناف",
     cycle: "الربع الرابع · يوم {{day}}",
     language: "اللغة",

@@ -4,6 +4,14 @@ export const en = {
     tagline: "Distribution control",
   },
   header: {
+    groups: {
+      outlets: "Outlets",
+      orders: "Orders",
+      skus: "SKUs",
+    },
+    searching: "Searching\u2026",
+    noMatch: "Nothing matches",
+    noMatchBody: "Try an outlet name, an order number or a SKU.",
     search: "Search outlets, orders and SKUs",
     cycle: "Q4 · day {{day}}",
     language: "Language",
