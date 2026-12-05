@@ -1,5 +1,5 @@
 import type { Tone } from "../ui/tone";
-import type { OrderStatus, OutletState, RouteState, StockState } from "./types";
+import type { OrderStatus, OutletState, RouteState, StockState, StopStatus } from "./types";
 
 /** How a domain status reads on screen: one colour, one translation key. */
 export interface StatusFace {
@@ -25,6 +25,12 @@ export const stockState: Record<StockState, StatusFace> = {
   healthy: { tone: "ok", labelKey: "status.stock.healthy" },
   watch: { tone: "watch", labelKey: "status.stock.watch" },
   short: { tone: "crit", labelKey: "status.stock.short" },
+};
+
+export const stopStatus: Record<StopStatus, StatusFace> = {
+  done: { tone: "ok", labelKey: "status.stop.done" },
+  planned: { tone: "muted", labelKey: "status.stop.planned" },
+  missed: { tone: "crit", labelKey: "status.stop.missed" },
 };
 
 export const outletStatus: Record<OutletState, StatusFace> = {

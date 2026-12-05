@@ -1,0 +1,172 @@
+.progress {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.count {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+
+.bar {
+  inline-size: 64px;
+  block-size: 4px;
+  border-radius: 3px;
+  background: var(--sage-200);
+  overflow: hidden;
+}
+
+.fill {
+  display: block;
+  block-size: 100%;
+  background: var(--pine-500);
+}
+
+.missed {
+  color: var(--clay);
+  font-weight: 500;
+}
+
+.none {
+  color: var(--ink-3);
+}
+
+/* Card mode has no header row, so the bare missed count names itself. */
+.cellLabel {
+  display: none;
+}
+
+.stopsPanel {
+  margin-block-start: var(--s4);
+}
+
+@media (max-width: 900px) {
+  .stops .colChannel {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .master table,
+  .master thead,
+  .master tbody,
+  .stops table,
+  .stops thead,
+  .stops tbody {
+    display: block;
+    inline-size: 100%;
+  }
+
+  .master thead,
+  .stops thead {
+    display: none;
+  }
+
+  .master tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "route state"
+      "rep value"
+      "stops missed";
+    gap: 2px var(--s2);
+    padding: 9px var(--s4);
+    border-block-end: 1px solid var(--sage-200);
+  }
+
+  .stops tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "time value"
+      "outlet state";
+    gap: 2px var(--s2);
+    padding: 9px var(--s4);
+    border-block-end: 1px solid var(--sage-200);
+  }
+
+  .master tbody tr:last-child,
+  .stops tbody tr:last-child {
+    border-block-end: none;
+  }
+
+  .master td,
+  .stops td {
+    display: block;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+  }
+
+  .master .colRoute {
+    grid-area: route;
+    font-weight: 500;
+  }
+
+  .master .colState {
+    grid-area: state;
+    justify-self: end;
+  }
+
+  .master .colRep {
+    grid-area: rep;
+    font-size: var(--fs-12);
+    color: var(--ink-3);
+  }
+
+  .master .colValue {
+    grid-area: value;
+    justify-self: end;
+    font-size: var(--fs-12);
+  }
+
+  .master .colStops {
+    grid-area: stops;
+    font-size: var(--fs-12);
+  }
+
+  .master .colMissed {
+    grid-area: missed;
+    justify-self: end;
+    font-size: var(--fs-12);
+  }
+
+  .master .colVan {
+    display: none;
+  }
+
+  .stops .colTime {
+    grid-area: time;
+    font-size: var(--fs-12);
+    color: var(--ink-3);
+  }
+
+  .stops .colStopValue {
+    grid-area: value;
+    justify-self: end;
+    font-size: var(--fs-12);
+  }
+
+  .stops .colOutlet {
+    grid-area: outlet;
+    font-weight: 500;
+  }
+
+  .stops .colStopState {
+    grid-area: state;
+    justify-self: end;
+  }
+
+  .stops .colChannel {
+    display: none;
+  }
+
+  .master .cellLabel {
+    display: inline;
+  }
+
+  .master .cellLabel::after {
+    content: " ";
+  }
+}

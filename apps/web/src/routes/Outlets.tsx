@@ -177,10 +177,14 @@ export function Outlets() {
               // The numbers are isolated so an RTL paragraph cannot reorder a range
               // into "25\u20131".
               range: (from, to, total) =>
-                t("outlets.range", { from: isolate(String(from)), to: isolate(String(to)), total: isolate(String(total)) }),
-              page: (current, pages) => t("outlets.page", { page: current, pages }),
-              previous: t("outlets.previous"),
-              next: t("outlets.next"),
+                t("common.pager.range", {
+                  from: isolate(String(from)),
+                  to: isolate(String(to)),
+                  total: isolate(String(total)),
+                }),
+              page: (current, pages) => t("common.pager.page", { page: current, pages }),
+              previous: t("common.pager.previous"),
+              next: t("common.pager.next"),
             }}
             toolbar={
               <>
