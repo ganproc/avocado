@@ -1,6 +1,5 @@
-import { EmptyState } from "../ui/EmptyState";
-import { Panel } from "../ui/Panel";
 import { useRoutes } from "../api/queries";
+import { Button, EmptyState, PageHeader, Panel } from "../ui";
 
 export function RoutesPage() {
   const routes = useRoutes();
@@ -8,22 +7,20 @@ export function RoutesPage() {
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <h1 className="page-head__title">Route plans</h1>
-          <p className="page-head__meta">
+      <PageHeader
+        title="Route plans"
+        meta={
+          <>
             Seven routes on the road today, {planned} planned stops, and the load-out each van left with.
-          </p>
-        </div>
-        <div className="actions">
-          <button type="button" className="btn">
-            Print day sheet
-          </button>
-          <button type="button" className="btn btn--primary">
-            Plan a route
-          </button>
-        </div>
-      </div>
+          </>
+        }
+        actions={
+          <>
+            <Button>Print day sheet</Button>
+            <Button variant="primary">Plan a route</Button>
+          </>
+        }
+      />
 
       <Panel title="Planned routes">
         <EmptyState

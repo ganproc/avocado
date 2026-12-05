@@ -1,25 +1,18 @@
-import { EmptyState } from "../ui/EmptyState";
-import { Panel } from "../ui/Panel";
+import { Button, EmptyState, PageHeader, Panel } from "../ui";
 
 export function Outlets() {
   return (
     <>
-      <div className="page-head">
-        <div>
-          <h1 className="page-head__title">Outlet master</h1>
-          <p className="page-head__meta">
-            The 312 outlets on the Cairo North book: channel, credit terms, visit frequency and the rep who owns them.
-          </p>
-        </div>
-        <div className="actions">
-          <button type="button" className="btn">
-            Import outlets
-          </button>
-          <button type="button" className="btn btn--primary">
-            Add outlet
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        title="Outlet master"
+        meta="The 312 outlets on the Cairo North book: channel, credit terms, visit frequency and the rep who owns them."
+        actions={
+          <>
+            <Button>Import outlets</Button>
+            <Button variant="primary">Add outlet</Button>
+          </>
+        }
+      />
 
       <Panel title="Outlets">
         <EmptyState

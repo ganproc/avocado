@@ -1,16 +1,28 @@
+import { useState } from "react";
 import { NavLink } from "react-router-dom";
 import { useDay, useReceivables, useRoutes, useStock } from "../api/queries";
+import type { RouteState } from "../domain/types";
 import { moneyCompact } from "../domain/format";
+import { routeStatus } from "../domain/status";
 import { HourStrip } from "../charts/HourStrip";
-import { routeLabel } from "../ui/Pill";
+import { SkeletonLine, SegmentedToggle, cx } from "../ui";
 import { IconBoard, IconCash, IconOrders, IconOutlets, IconRoutes, IconStock } from "../ui/Icons";
+import s from "./Rail.module.css";
+
+const dotClass: Record<RouteState, string | undefined> = {
+  "on-route": undefined,
+  delayed: s.dotDelayed,
+  loading: s.dotLoading,
+  closed: s.dotClosed,
+};
 
 const depots = [
-  { id: "cairo-north", name: "Cairo North", routes: 7 },
-  { id: "giza", name: "Giza", routes: 4 },
+  { value: "cairo-north", label: "Cairo North", routes: 7 },
+  { value: "giza", label: "Giza", routes: 4 },
 ];
 
-export function Rail() {
+export function Rail({ className }: { className?: string }) {
+  const [depot, setDepot] = useState(depots[0].value);
   const day = useDay();
   const routes = useRoutes();
   const stock = useStock();
@@ -43,65 +55,67 @@ export function Rail() {
   ];
 
   return (
-    <aside className="rail shell__rail" aria-label="Depot navigation">
-      <div className="rail__block rail__block--depots">
-        <div className="rail__label">
+    <aside className={cx(s.rail, className)} aria-label="Depot navigation">
+      <div className={cx(s.block, s.blockDepots)}>
+        <div className={s.label}>
           <span>Depot</span>
         </div>
-        <div className="rail__depots">
-          {depots.map((depot, index) => (
-            <button key={depot.id} type="button" className="depot" aria-current={index === 0}>
-              <span>{depot.name}</span>
-              <span className="depot__count">{depot.routes} routes</span>
-            </button>
-          ))}
-        </div>
+        <SegmentedToggle
+          label="Depot"
+          value={depot}
+          onChange={setDepot}
+          options={depots.map((item) => ({
+            value: item.value,
+            label: item.label,
+            meta: `${item.routes} routes`,
+          }))}
+        />
       </div>
 
-      <nav className="rail__block" aria-label="Sections">
-        <div className="rail__label">
+      <nav className={s.block} aria-label="Sections">
+        <div className={s.label}>
           <span>Workspace</span>
         </div>
-        <ul className="rail__routes">
+        <ul className={s.routes}>
           {nav.map((item) => (
             <li key={item.to}>
-              <NavLink to={item.to} end={item.end} className="rail-route">
-                <span className="rail-route__rep" style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <span style={{ color: "var(--pine-300)", display: "inline-flex" }}>{item.icon}</span>
+              <NavLink to={item.to} end={item.end} className={s.route}>
+                <span className={cx(s.rep, s.repWithIcon)}>
+                  <span className={s.repIcon}>{item.icon}</span>
                   {item.label}
                 </span>
-                <span className="rail-route__meta">{item.count}</span>
+                <span className={s.meta}>{item.count}</span>
               </NavLink>
             </li>
           ))}
         </ul>
       </nav>
 
-      <div className="rail__block" style={{ flex: 1 }}>
-        <div className="rail__label">
+      <div className={cx(s.block, s.blockGrow)}>
+        <div className={s.label}>
           <span>Routes today</span>
           <span>{heldAccounts} on hold</span>
         </div>
-        <ul className="rail__routes">
+        <ul className={s.routes}>
           {routes.data?.map((route) => (
             <li key={route.id}>
-              <NavLink to="/routes" className="rail-route">
-                <span className="rail-route__rep">
-                  <span className={`rail-route__dot rail-route__dot--${route.state}`} aria-hidden="true" />
+              <NavLink to="/routes" className={s.route}>
+                <span className={s.rep}>
+                  <span className={cx(s.dot, dotClass[route.state])} aria-hidden="true" />
                   {route.rep}
                 </span>
-                <span className="rail-route__meta">{route.code}</span>
-                <span className="rail-route__strip">
+                <span className={s.meta}>{route.code}</span>
+                <span className={s.strip}>
                   <HourStrip
                     stops={route.stops}
                     startHour={startHour}
                     endHour={endHour}
                     now={now}
                     compact
-                    label={`${route.rep}, ${route.code}: ${route.completedVisits} of ${route.plannedVisits} visits done, ${routeLabel(route.state).toLowerCase()}`}
+                    label={`${route.rep}, ${route.code}: ${route.completedVisits} of ${route.plannedVisits} visits done, ${routeStatus[route.state].label.toLowerCase()}`}
                   />
                 </span>
-                <span className="rail-route__foot">
+                <span className={s.foot}>
                   <span>
                     {route.completedVisits}/{route.plannedVisits} visits
                   </span>
@@ -111,14 +125,14 @@ export function Rail() {
             </li>
           ))}
           {!routes.data ? (
-            <li style={{ padding: "4px 8px" }}>
-              <span className="sk" style={{ width: "80%" }} />
+            <li className={s.skeletonItem}>
+              <SkeletonLine width="80%" />
             </li>
           ) : null}
         </ul>
       </div>
 
-      <div className="rail__foot">
+      <div className={s.railFoot}>
         <span>{day.data ? `${day.data.repsOut} of ${day.data.repsTotal} reps out` : "…"}</span>
         <span>{routes.data ? `${doneVisits}/${plannedVisits} visits` : "…"}</span>
       </div>

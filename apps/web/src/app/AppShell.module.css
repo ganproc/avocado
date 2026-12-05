@@ -1,0 +1,30 @@
+.shell {
+  display: grid;
+  grid-template-columns: var(--rail-w) minmax(0, 1fr);
+  grid-template-rows: var(--header-h) minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.header {
+  grid-column: 1 / -1;
+}
+
+.rail {
+  min-height: 0;
+}
+
+.main {
+  min-width: 0;
+  padding: var(--s5) var(--s6) var(--s8);
+}
+
+@media (max-width: 900px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: var(--header-h) auto minmax(0, 1fr);
+  }
+
+  .main {
+    padding: var(--s4) var(--s4) var(--s6);
+  }
+}

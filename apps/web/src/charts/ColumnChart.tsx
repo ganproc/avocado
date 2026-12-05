@@ -1,3 +1,5 @@
+import s from "./ColumnChart.module.css";
+
 interface ColumnChartProps {
   values: number[];
   highlight?: number;
@@ -15,7 +17,7 @@ export function ColumnChart({ values, highlight = values.length - 1, width = 76,
 
   return (
     <svg
-      className="ledger__chart"
+      className={s.chart}
       width={width}
       height={height}
       viewBox={`0 0 ${width} ${height}`}

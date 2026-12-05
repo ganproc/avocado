@@ -1,0 +1,39 @@
+.field {
+  position: relative;
+  display: block;
+}
+
+.field svg {
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--pine-300);
+}
+
+.input {
+  width: 100%;
+  height: 30px;
+  padding: 0 10px 0 30px;
+  background: var(--pine-950);
+  border: 1px solid var(--pine-800);
+  border-radius: var(--radius);
+  color: #eef2e6;
+  font-size: var(--fs-13);
+  transition: border-color 120ms var(--ease), background 120ms var(--ease);
+}
+
+.input::placeholder {
+  color: var(--pine-300);
+}
+
+.input:hover {
+  border-color: var(--pine-700);
+}
+
+.input:focus {
+  outline: none;
+  background: var(--pine-900);
+  border-color: var(--pine-500);
+  box-shadow: inset 0 0 0 1px var(--pine-500);
+}

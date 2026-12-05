@@ -1,6 +1,5 @@
-import { Link } from "react-router-dom";
-import { EmptyState } from "../ui/EmptyState";
-import { Panel } from "../ui/Panel";
+import { ButtonLink, EmptyState, Panel } from "../ui";
+import s from "./NotFound.module.css";
 
 export function NotFound() {
   return (
@@ -8,9 +7,9 @@ export function NotFound() {
       <EmptyState
         title="That page is not part of the workspace"
         action={
-          <Link className="btn" to="/" style={{ marginTop: 8 }}>
+          <ButtonLink to="/" className={s.backLink}>
             Back to the dashboard
-          </Link>
+          </ButtonLink>
         }
       >
         The address does not match a screen in Avocado. The dashboard is where the working day starts.

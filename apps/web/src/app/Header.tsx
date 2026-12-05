@@ -1,29 +1,36 @@
-import { IconChevron, IconSearch } from "../ui/Icons";
+import { useState } from "react";
+import { Button, SearchField, cx } from "../ui";
+import { IconChevron } from "../ui/Icons";
+import s from "./Header.module.css";
 
-export function Header() {
+export function Header({ className }: { className?: string }) {
+  const [query, setQuery] = useState("");
+
   return (
-    <header className="hdr shell__header">
-      <div className="hdr__brand">
-        <span className="hdr__word">AVOCADO</span>
-        <span className="hdr__tagline">Distribution control</span>
+    <header className={cx(s.hdr, className)}>
+      <div className={s.brand}>
+        <span className={s.word}>AVOCADO</span>
+        <span className={s.tagline}>Distribution control</span>
       </div>
 
-      <button type="button" className="hdr__day">
+      <Button variant="bare" className={s.day} iconRight={<IconChevron />}>
         <span>Sat 5 Dec</span>
         <small>Q4 · day 5</small>
-        <IconChevron />
-      </button>
+      </Button>
 
-      <label className="hdr__search">
-        <IconSearch />
-        <span className="visually-hidden">Search outlets, orders and SKUs</span>
-        <input type="search" placeholder="Search outlets, orders, SKUs" />
-      </label>
+      <div className={s.search}>
+        <SearchField
+          label="Search outlets, orders and SKUs"
+          placeholder="Search outlets, orders, SKUs"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+      </div>
 
-      <span className="hdr__spacer" />
+      <span className={s.spacer} />
 
-      <div className="hdr__user">
-        <span className="hdr__avatar">HF</span>
+      <div className={s.user}>
+        <span className={s.avatar}>HF</span>
         <span>Hana Fahmy</span>
       </div>
     </header>

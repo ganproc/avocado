@@ -1,5 +1,7 @@
 import type { Stop } from "../domain/types";
 import { hourFraction } from "../domain/format";
+import { cx } from "../ui/cx";
+import s from "./HourStrip.module.css";
 
 interface HourStripProps {
   stops: Stop[];
@@ -8,6 +10,7 @@ interface HourStripProps {
   now: number;
   compact?: boolean;
   label: string;
+  className?: string;
 }
 
 const statusWord: Record<Stop["status"], string> = {
@@ -16,28 +19,35 @@ const statusWord: Record<Stop["status"], string> = {
   missed: "missed",
 };
 
-export function HourStrip({ stops, startHour, endHour, now, compact = false, label }: HourStripProps) {
+const tickClass: Record<Stop["status"], string> = {
+  done: s.done,
+  planned: s.planned,
+  missed: s.missed,
+};
+
+/** The working day from depot open to close, with each stop placed on it. */
+export function HourStrip({ stops, startHour, endHour, now, compact = false, label, className }: HourStripProps) {
   const span = endHour - startHour;
   const position = (hour: number) => ((hour - startHour) / span) * 100;
   const nowLeft = position(now);
 
   return (
-    <div className={compact ? "strip strip--compact" : "strip"} role="img" aria-label={label}>
-      <div className="strip__baseline" />
+    <div className={cx(s.strip, compact && s.compact, className)} role="img" aria-label={label}>
+      <div className={s.baseline} />
       {stops.map((stop) => {
         const left = Math.max(0, Math.min(100, position(hourFraction(stop.at))));
         const width = Math.max(0.6, Math.min(100 - left, (stop.minutes / 60 / span) * 100));
         return (
           <div
             key={stop.id}
-            className={`strip__tick strip__tick--${stop.status}`}
+            className={cx(s.tick, tickClass[stop.status])}
             style={{ left: `${left}%`, width: `${width}%` }}
             title={`${stop.at.slice(11, 16)} ${stop.outlet} — ${statusWord[stop.status]}`}
           />
         );
       })}
       {nowLeft > 0 && nowLeft < 100 ? (
-        <div className="strip__now" style={{ left: `${nowLeft}%` }} title={`Now, ${formatNow(now)}`} />
+        <div className={s.now} style={{ left: `${nowLeft}%` }} title={`Now, ${formatNow(now)}`} />
       ) : null}
     </div>
   );

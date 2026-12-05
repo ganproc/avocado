@@ -1,25 +1,16 @@
-import { EmptyState } from "../ui/EmptyState";
-import { Panel } from "../ui/Panel";
 import { useDay } from "../api/queries";
+import { Button, EmptyState, PageHeader, Panel } from "../ui";
 
 export function Orders() {
   const day = useDay();
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <h1 className="page-head__title">Order book</h1>
-          <p className="page-head__meta">
-            Every order written against a route today, with the credit decision that let it through.
-          </p>
-        </div>
-        <div className="actions">
-          <button type="button" className="btn btn--primary">
-            New order
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        title="Order book"
+        meta="Every order written against a route today, with the credit decision that let it through."
+        actions={<Button variant="primary">New order</Button>}
+      />
 
       <Panel title="Today's orders" note={day.data ? `${day.data.orders} written` : undefined}>
         <EmptyState

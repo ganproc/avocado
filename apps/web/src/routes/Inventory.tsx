@@ -1,6 +1,5 @@
-import { EmptyState } from "../ui/EmptyState";
-import { Panel } from "../ui/Panel";
 import { useStock } from "../api/queries";
+import { Button, EmptyState, PageHeader, Panel } from "../ui";
 
 export function Inventory() {
   const stock = useStock();
@@ -8,22 +7,16 @@ export function Inventory() {
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <h1 className="page-head__title">Depot stock</h1>
-          <p className="page-head__meta">
-            Cover by SKU against the run rate, inbound receipts, and the van reconciliation that closes each route.
-          </p>
-        </div>
-        <div className="actions">
-          <button type="button" className="btn">
-            Book a receipt
-          </button>
-          <button type="button" className="btn btn--primary">
-            Stock count
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        title="Depot stock"
+        meta="Cover by SKU against the run rate, inbound receipts, and the van reconciliation that closes each route."
+        actions={
+          <>
+            <Button>Book a receipt</Button>
+            <Button variant="primary">Stock count</Button>
+          </>
+        }
+      />
 
       <Panel title="Cover and movement" note={stock.data ? `${short} SKUs under five days` : undefined}>
         <EmptyState

@@ -1,0 +1,8 @@
+.note {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s3) var(--s4);
+  font-size: var(--fs-13);
+  color: var(--clay);
+}

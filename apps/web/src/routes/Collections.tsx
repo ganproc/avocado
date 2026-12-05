@@ -1,29 +1,22 @@
-import { EmptyState } from "../ui/EmptyState";
-import { Panel } from "../ui/Panel";
 import { useDay } from "../api/queries";
 import { money } from "../domain/format";
+import { Button, EmptyState, PageHeader, Panel } from "../ui";
 
 export function Collections() {
   const day = useDay();
 
   return (
     <>
-      <div className="page-head">
-        <div>
-          <h1 className="page-head__title">Receivables</h1>
-          <p className="page-head__meta">
-            Aging by outlet, credit holds, promises to pay and the cash applied against each invoice.
-          </p>
-        </div>
-        <div className="actions">
-          <button type="button" className="btn">
-            Record a payment
-          </button>
-          <button type="button" className="btn btn--primary">
-            Issue a statement
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        title="Receivables"
+        meta="Aging by outlet, credit holds, promises to pay and the cash applied against each invoice."
+        actions={
+          <>
+            <Button>Record a payment</Button>
+            <Button variant="primary">Issue a statement</Button>
+          </>
+        }
+      />
 
       <Panel
         title="Open ledger"
