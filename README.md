@@ -27,6 +27,7 @@ apps/
   api/          the workspace API — reserved, not built yet
 docs/
   domain.md     the business model: actors, entities, rules and how the metrics are defined
+  rbac.md       users, roles and permissions: the model, the starter roles and how access is enforced
 ```
 
 The web app runs on its own today: in development it serves a local mock of the API it will talk to, so screens,
@@ -73,4 +74,5 @@ service is needed to open the dashboard.
 4. The collections ledger, with cash application against invoices.
 
 Business rules for all four are written down in [docs/domain.md](docs/domain.md); where the code and the document
-disagree, the document is the specification and the code is the defect.
+disagree, the document is the specification and the code is the defect. Access control is specified in
+[docs/rbac.md](docs/rbac.md).

@@ -22,7 +22,7 @@ happened, and what it is worth.
 | Commercial manager | All depots, all cycles | Set targets and price lists, approve discounts above the rep's band, review coverage and returns |
 | Depot operator (warehouse) | Stock at the depot | Book receipts, record damage, run a stock count, load and unload a van |
 
-Roles are additive per depot. A person may hold a role at more than one depot; nothing crosses depots except the
+How these actors map to enforced roles and permissions is specified in [rbac.md](rbac.md). Roles are additive per depot. A person may hold a role at more than one depot; nothing crosses depots except the
 commercial manager's view and consolidated reporting.
 
 ## 3. The trading cycle
