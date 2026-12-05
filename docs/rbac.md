@@ -150,12 +150,12 @@ The commercial manager has no starter role. It is expressed as a custom role onc
 
 | User | Roles | Purpose |
 | --- | --- | --- |
-| Hala F. | Admin | Default identity; matches the header avatar |
-| Seed supervisor | Supervisor | Depot supervisor walkthrough |
-| Seed rep | Rep | Field rep walkthrough |
-| Seed finance clerk | Finance | Credit clerk walkthrough |
-| Seed rep and finance | Rep, Finance | Exercises the union of two roles |
-| Seed disabled user | Supervisor, disabled | Exercises the disabled state |
+| Hana Fahmy | Admin | Default identity; matches the header avatar |
+| Karim Nabil | Supervisor | Depot supervisor walkthrough |
+| Mostafa Kamel | Rep | Field rep walkthrough |
+| Salma Reda | Finance | Credit clerk walkthrough |
+| Youssef Adel | Rep, Finance | Exercises the union of two roles |
+| Dina Hosny | Supervisor, disabled | Exercises the disabled state |
 
 ## 5. Enforcement
 
@@ -218,7 +218,8 @@ effective permissions against the current role store and check the permission re
 
 | Endpoint | Permission |
 | --- | --- |
-| `GET /api/day`, `GET /api/days`, `GET /api/exceptions` | `dashboard:view` |
+| `GET /api/days` | any known, active user (shell data) |
+| `GET /api/day`, `GET /api/exceptions` | `dashboard:view` |
 | `GET /api/orders` | `orders:view` |
 | `POST /api/orders` | `orders:create` |
 | `POST /api/visits` | `visits:record` |
@@ -232,16 +233,19 @@ effective permissions against the current role store and check the permission re
 | `POST /api/stock/count` | `stock:count` |
 | `GET /api/receivables` | `collections:view` |
 | `POST /api/payments` | `payments:record` |
-| Statement and day sheet exports | `statements:issue`, `routes:print` |
+| Statement and day sheet exports | none: both are built in the browser from data already read, so `statements:issue` and `routes:print` are enforced by the component check only |
 
 Responses:
 
 - Missing or unknown user header: `401`.
-- Disabled user: `403`, error `user-disabled`.
+- Disabled user: `403`, error `user-disabled`. `GET /api/me` is the one exception: it still identifies the user, with an empty permission list, so the shell can say whose account is disabled.
 - Permission not held: `403` with `{ "error": "forbidden", "permission": "<string>" }`.
 
 Shell data used on every screen (the rail's counts and the route strip) is read with whatever the user's own view
-permissions allow; a count the user cannot read is omitted, not zeroed.
+permissions allow; a count the user cannot read is omitted, not zeroed. Each data hook is disabled without its `view`
+permission, so no request is made that the API would refuse. The dashboard follows the same rule per panel: the field
+board needs `routes:view`, the order book `orders:view`, stock cover `inventory:view` and the collections panel
+`collections:view`; the exception queue and the day's figures need `dashboard:view`.
 
 ## 6. Data scope (stub)
 
@@ -346,9 +350,16 @@ apps/web/src/access/
   RequirePermission.tsx route guard
   scope.ts              Scope type, useScope stub
   Forbidden.tsx         the Forbidden screen
+  Home.tsx              the index route: dashboard, else the first destination the user can open
+  destinations.ts       the ordered list of destinations and the permission each needs
+apps/web/src/api/
+  access.ts             queries and mutations for /api/me, users and roles
+  acting.ts             the acting identity, held in sessionStorage
 apps/web/src/routes/access/
   Users.tsx
   Roles.tsx
+apps/web/src/app/IdentitySwitcher.tsx
+apps/web/src/ui/Checkbox/        wraps the UI SDK checkbox, like the other primitives in ui/
 apps/web/src/mocks/access.ts     seed users, role store, request authorisation
 ```
 

@@ -1,3 +1,4 @@
+import { Can } from "../access";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import { useDay, useOrders } from "../api/queries";
@@ -38,9 +39,11 @@ export function Orders() {
         title={t("orders.title")}
         meta={t("orders.meta")}
         actions={
-          <Button variant="primary" onClick={newOrder.open}>
-            {t("dashboard.actions.newOrder")}
-          </Button>
+          <Can permission="orders:create">
+            <Button variant="primary" onClick={newOrder.open}>
+              {t("dashboard.actions.newOrder")}
+            </Button>
+          </Can>
         }
       />
 

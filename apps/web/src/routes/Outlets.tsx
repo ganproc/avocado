@@ -1,3 +1,4 @@
+import { Can } from "../access";
 import { useSelectedDay } from "../app/DayContext";
 import { Notice } from "../ui";
 import { AddOutletDialog } from "../features/actions/AddOutletDialog";
@@ -173,12 +174,16 @@ export function Outlets() {
         meta={t("outlets.meta")}
         actions={
           <>
-            <Button disabled={!isToday} onClick={() => setImportOpen(true)}>
-              {t("outlets.import")}
-            </Button>
-            <Button variant="primary" disabled={!isToday} onClick={() => setAddOpen(true)}>
-              {t("outlets.add")}
-            </Button>
+            <Can permission="outlets:import">
+              <Button disabled={!isToday} onClick={() => setImportOpen(true)}>
+                {t("outlets.import")}
+              </Button>
+            </Can>
+            <Can permission="outlets:create">
+              <Button variant="primary" disabled={!isToday} onClick={() => setAddOpen(true)}>
+                {t("outlets.add")}
+              </Button>
+            </Can>
           </>
         }
       />

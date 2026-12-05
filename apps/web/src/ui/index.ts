@@ -33,3 +33,5 @@ export { Notice } from "./Notice/Notice";
 export type { NoticeProps } from "./Notice/Notice";
 export { TextField } from "./TextField/TextField";
 export type { TextFieldProps } from "./TextField/TextField";
+export { Checkbox } from "./Checkbox/Checkbox";
+export type { CheckboxProps } from "./Checkbox/Checkbox";

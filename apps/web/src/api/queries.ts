@@ -10,6 +10,7 @@ import type {
   RouteRun,
   StockRow,
 } from "../domain/types";
+import { useAccess } from "../access/AccessContext";
 import { useSelectedDay } from "../app/DayContext";
 import { getJson, postJson } from "./client";
 
@@ -200,35 +201,35 @@ export function useBookReceipt() {
 
 export function useDay() {
   const { date } = useSelectedDay();
-  return useQuery(dayQuery(date));
+  return useQuery({ ...dayQuery(date), enabled: useAccess().can("dashboard:view") });
 }
 
 export function useRoutes() {
   const { date } = useSelectedDay();
-  return useQuery(routesQuery(date));
+  return useQuery({ ...routesQuery(date), enabled: useAccess().can("routes:view") });
 }
 
 export function useOrders() {
   const { date } = useSelectedDay();
-  return useQuery(ordersQuery(date));
+  return useQuery({ ...ordersQuery(date), enabled: useAccess().can("orders:view") });
 }
 
 export function useOutlets() {
   const { date } = useSelectedDay();
-  return useQuery(outletsQuery(date));
+  return useQuery({ ...outletsQuery(date), enabled: useAccess().can("outlets:view") });
 }
 
 export function useStock() {
   const { date } = useSelectedDay();
-  return useQuery(stockQuery(date));
+  return useQuery({ ...stockQuery(date), enabled: useAccess().can("inventory:view") });
 }
 
 export function useReceivables() {
   const { date } = useSelectedDay();
-  return useQuery(receivablesQuery(date));
+  return useQuery({ ...receivablesQuery(date), enabled: useAccess().can("collections:view") });
 }
 
 export function useExceptions() {
   const { date } = useSelectedDay();
-  return useQuery(exceptionsQuery(date));
+  return useQuery({ ...exceptionsQuery(date), enabled: useAccess().can("dashboard:view") });
 }

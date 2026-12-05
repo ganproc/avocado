@@ -2,6 +2,7 @@ import { delay, http, HttpResponse } from "msw";
 import type { Order, RouteRun, Visit } from "../domain/types";
 import { DAYS, TODAY, orders, outlets, receivables, routes, stock, summary } from "./data";
 import { dayBundle, isKnownDay } from "./dayData";
+import { accessHandlers, authorize } from "./access";
 
 const latency = () => delay(180 + Math.round(Math.random() * 220));
 
@@ -85,20 +86,29 @@ function requestedDay(request: Request): string {
 }
 
 export const handlers = [
-  http.get("/api/days", async () => {
+  ...accessHandlers,
+  http.get("/api/days", async ({ request }) => {
+    const denied = authorize(request);
+    if (denied) return denied;
     await latency();
     return HttpResponse.json({ days: DAYS, today: TODAY });
   }),
   http.get("/api/day", async ({ request }) => {
+    const denied = authorize(request, "dashboard:view");
+    if (denied) return denied;
     await latency();
     return HttpResponse.json(bundleFor(requestedDay(request)).summary);
   }),
   http.get("/api/routes", async ({ request }) => {
+    const denied = authorize(request, "routes:view");
+    if (denied) return denied;
     await latency();
     const day = requestedDay(request);
     return HttpResponse.json(bundleFor(day).routes);
   }),
   http.get("/api/outlets", async ({ request }) => {
+    const denied = authorize(request, "outlets:view");
+    if (denied) return denied;
     await latency();
     const day = requestedDay(request);
     if (day === TODAY) return HttpResponse.json(outletRows);
@@ -108,11 +118,15 @@ export const handlers = [
     return HttpResponse.json(outletRows.map((row) => (ledger.has(row.name) ? { ...row, balance: ledger.get(row.name) as number } : row)));
   }),
   http.get("/api/orders", async ({ request }) => {
+    const denied = authorize(request, "orders:view");
+    if (denied) return denied;
     await latency();
     const day = requestedDay(request);
     return HttpResponse.json(bundleFor(day).orders);
   }),
   http.post("/api/orders", async ({ request }) => {
+    const denied = authorize(request, "orders:create");
+    if (denied) return denied;
     await latency();
     const body = (await request.json()) as Record<string, unknown>;
     const outlet = typeof body.outlet === "string" ? body.outlet.trim() : "";
@@ -141,6 +155,8 @@ export const handlers = [
     return HttpResponse.json(order, { status: 201 });
   }),
   http.post("/api/visits", async ({ request }) => {
+    const denied = authorize(request, "visits:record");
+    if (denied) return denied;
     await latency();
     const body = (await request.json()) as Record<string, unknown>;
     const stopId = typeof body.stopId === "string" ? body.stopId : "";
@@ -193,16 +209,22 @@ export const handlers = [
     return HttpResponse.json(visit, { status: 201 });
   }),
   http.get("/api/stock", async ({ request }) => {
+    const denied = authorize(request, "inventory:view");
+    if (denied) return denied;
     await latency();
     const day = requestedDay(request);
     return HttpResponse.json(day === TODAY ? shelf : bundleFor(day).stock);
   }),
   http.get("/api/receivables", async ({ request }) => {
+    const denied = authorize(request, "collections:view");
+    if (denied) return denied;
     await latency();
     const day = requestedDay(request);
     return HttpResponse.json(day === TODAY ? ledgerRows : bundleFor(day).receivables);
   }),
   http.post("/api/outlets", async ({ request }) => {
+    const denied = authorize(request, "outlets:create");
+    if (denied) return denied;
     await latency();
     const body = (await request.json()) as Record<string, unknown>;
     const name = String(body.name ?? "").trim();
@@ -236,6 +258,8 @@ export const handlers = [
     return HttpResponse.json(outlet, { status: 201 });
   }),
   http.post("/api/routes/plan", async ({ request }) => {
+    const denied = authorize(request, "routes:plan");
+    if (denied) return denied;
     await latency();
     const body = (await request.json()) as Record<string, unknown>;
     const area = String(body.area ?? "").trim();
@@ -285,6 +309,8 @@ export const handlers = [
     return HttpResponse.json(route, { status: 201 });
   }),
   http.post("/api/stock/count", async ({ request }) => {
+    const denied = authorize(request, "stock:count");
+    if (denied) return denied;
     await latency();
     const body = (await request.json()) as Record<string, unknown>;
     const reason = String(body.reason ?? "").trim();
@@ -312,6 +338,8 @@ export const handlers = [
     return HttpResponse.json({ adjusted: counts.length, reason }, { status: 201 });
   }),
   http.post("/api/outlets/import", async ({ request }) => {
+    const denied = authorize(request, "outlets:import");
+    if (denied) return denied;
     await latency();
     const body = (await request.json()) as { rows?: unknown };
     const rows = Array.isArray(body.rows) ? body.rows : [];
@@ -353,6 +381,8 @@ export const handlers = [
     return HttpResponse.json({ added, refused }, { status: 201 });
   }),
   http.post("/api/payments", async ({ request }) => {
+    const denied = authorize(request, "payments:record");
+    if (denied) return denied;
     await latency();
     const body = (await request.json()) as Record<string, unknown>;
     const outlet = String(body.outlet ?? "").trim();
@@ -376,6 +406,8 @@ export const handlers = [
     );
   }),
   http.post("/api/receipts", async ({ request }) => {
+    const denied = authorize(request, "stock:receive");
+    if (denied) return denied;
     await latency();
     const body = (await request.json()) as Record<string, unknown>;
     const sku = String(body.sku ?? "");
@@ -394,6 +426,8 @@ export const handlers = [
     return HttpResponse.json({ id: `GR-${3000 + receiptSequence}`, ...updated }, { status: 201 });
   }),
   http.get("/api/exceptions", async ({ request }) => {
+    const denied = authorize(request, "dashboard:view");
+    if (denied) return denied;
     await latency();
     return HttpResponse.json(bundleFor(requestedDay(request)).exceptions);
   }),

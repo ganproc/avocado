@@ -1,3 +1,4 @@
+import { accessAr, rolesAr, usersAr } from "./access.ar";
 import type { Resources } from "./en";
 
 export const ar: Resources = {
@@ -26,6 +27,7 @@ export const ar: Resources = {
     navigation: "تنقل المستودع",
     depot: "المستودع",
     workspace: "مساحة العمل",
+    access: "الوصول",
     routesToday: "خطوط اليوم",
     onHold: "{{count}} موقوف",
     routeCount: "{{count}} خط",
@@ -39,6 +41,8 @@ export const ar: Resources = {
     routes: "الخطوط",
     inventory: "المخزون",
     collections: "التحصيل",
+    users: "المستخدمون",
+    roles: "الأدوار",
   },
   common: {
     cancel: "إلغاء",
@@ -479,4 +483,7 @@ export const ar: Resources = {
     missed: "فائتة",
     now: "الآن، {{time}}",
   },
+  access: accessAr,
+  users: usersAr,
+  roles: rolesAr,
 };

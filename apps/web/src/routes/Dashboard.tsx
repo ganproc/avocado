@@ -1,3 +1,4 @@
+import { Can } from "../access";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -105,15 +106,21 @@ export function Dashboard() {
         }
         actions={
           <>
-            <Button variant="quiet" onClick={() => setLogOpen(true)} disabled={!isToday}>
-              {t("dashboard.actions.logVisit")}
-            </Button>
-            <Button onClick={exportSheet} disabled={!sheetReady}>
-              {t("dashboard.actions.exportDay")}
-            </Button>
-            <Button variant="primary" onClick={newOrder.open}>
-              {t("dashboard.actions.newOrder")}
-            </Button>
+            <Can permission="visits:record">
+              <Button variant="quiet" onClick={() => setLogOpen(true)} disabled={!isToday}>
+                {t("dashboard.actions.logVisit")}
+              </Button>
+            </Can>
+            <Can permission="routes:print">
+              <Button onClick={exportSheet} disabled={!sheetReady}>
+                {t("dashboard.actions.exportDay")}
+              </Button>
+            </Can>
+            <Can permission="orders:create">
+              <Button variant="primary" onClick={newOrder.open}>
+                {t("dashboard.actions.newOrder")}
+              </Button>
+            </Can>
           </>
         }
       />
@@ -210,6 +217,7 @@ export function Dashboard() {
 
       <div className={s.dash}>
         <div className={s.stack}>
+<Can permission="routes:view">
           <Panel
             title={t("dashboard.panels.fieldBoard")}
             note={
@@ -246,7 +254,9 @@ export function Dashboard() {
               <SkeletonRows rows={7} />
             )}
           </Panel>
+</Can>
 
+<Can permission="orders:view">
           <Panel
             title={t("dashboard.panels.orderBook")}
             note={
@@ -276,6 +286,7 @@ export function Dashboard() {
               <SkeletonRows rows={6} />
             )}
           </Panel>
+</Can>
         </div>
 
         <div className={s.stack}>
@@ -308,6 +319,7 @@ export function Dashboard() {
             )}
           </Panel>
 
+<Can permission="inventory:view">
           <Panel
             title={t("dashboard.panels.stockCover")}
             note={
@@ -333,13 +345,16 @@ export function Dashboard() {
               <SkeletonRows rows={5} />
             )}
           </Panel>
+</Can>
 
+<Can permission="collections:view">
           <Panel
             title={t("dashboard.panels.collections")}
             note={<Link to="/collections">{t("dashboard.panels.openLedger")}</Link>}
           >
             {receivables.data ? <Aging rows={receivables.data} /> : <SkeletonBlock height={104} />}
           </Panel>
+</Can>
         </div>
       </div>
       {logOpen ? (

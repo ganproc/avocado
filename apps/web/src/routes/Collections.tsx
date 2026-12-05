@@ -1,3 +1,4 @@
+import { Can } from "../access";
 import { useSelectedDay } from "../app/DayContext";
 import { Notice } from "../ui";
 import { RecordPaymentDialog } from "../features/actions/RecordPaymentDialog";
@@ -203,12 +204,16 @@ export function Collections() {
         })}
         actions={
           <>
-            <Button disabled={!isToday} onClick={() => setPayOpen(true)}>
-              {t("collections.payment")}
-            </Button>
-            <Button variant="primary" onClick={() => setStatementOpen(true)}>
-              {t("collections.statement")}
-            </Button>
+            <Can permission="payments:record">
+              <Button disabled={!isToday} onClick={() => setPayOpen(true)}>
+                {t("collections.payment")}
+              </Button>
+            </Can>
+            <Can permission="statements:issue">
+              <Button variant="primary" onClick={() => setStatementOpen(true)}>
+                {t("collections.statement")}
+              </Button>
+            </Can>
           </>
         }
       />
