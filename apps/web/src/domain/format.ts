@@ -23,6 +23,11 @@ export function moneyNoBreak(value: number): string {
   return `${currencyLabel}\u00a0${whole.format(value)}`;
 }
 
+/** A name kept whole: its spaces stop it splitting across two lines. */
+export function keepWhole(text: string): string {
+  return text.replace(/ /g, "\u00a0");
+}
+
 /** FSI...PDI: keeps a Latin run or a figure intact inside an Arabic sentence. */
 export function isolate(text: string): string {
   return `\u2068${text}\u2069`;

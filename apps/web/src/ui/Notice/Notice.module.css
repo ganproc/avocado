@@ -9,6 +9,8 @@
   border-block-end: 1px solid var(--line);
   font-size: var(--fs-13);
   color: var(--ink);
+  /* A pathologically long name still breaks instead of overflowing. */
+  overflow-wrap: anywhere;
 }
 
 .text {

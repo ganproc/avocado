@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useOrders } from "../api/queries";
-import { isolate, moneyNoBreak } from "../domain/format";
+import { isolate, keepWhole, moneyNoBreak } from "../domain/format";
 import { useNewOrder } from "../features/new-order/NewOrderProvider";
 import { Button, ErrorNote, Notice, PageHeader, Panel, SkeletonRows } from "../ui";
 import { OrderBook } from "./OrderBook";
@@ -31,7 +31,7 @@ export function Orders() {
           <Notice dismissLabel={t("newOrder.dismiss")} onDismiss={newOrder.dismiss}>
             {t("newOrder.created", {
                 id: isolate(fresh.id),
-                outlet: isolate(fresh.outlet),
+                outlet: isolate(keepWhole(fresh.outlet)),
                 value: isolate(moneyNoBreak(fresh.value)),
               })}
           </Notice>

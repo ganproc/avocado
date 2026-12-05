@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useDay, useExceptions, useOrders, useReceivables, useRoutes, useStock } from "../api/queries";
 import type { AgingBucket, Receivable, RouteRun, StockRow, StockState } from "../domain/types";
-import { clock, isolate, longDate, money, moneyCompact, moneyNoBreak, number, percent } from "../domain/format";
+import { clock, isolate, keepWhole, longDate, money, moneyCompact, moneyNoBreak, number, percent } from "../domain/format";
 import { routeStatus } from "../domain/status";
 import { ColumnChart } from "../charts/ColumnChart";
 import { HourStrip } from "../charts/HourStrip";
@@ -235,7 +235,7 @@ export function Dashboard() {
               <Notice dismissLabel={t("newOrder.dismiss")} onDismiss={newOrder.dismiss}>
                 {t("newOrder.created", {
                 id: isolate(fresh.id),
-                outlet: isolate(fresh.outlet),
+                outlet: isolate(keepWhole(fresh.outlet)),
                 value: isolate(moneyNoBreak(fresh.value)),
               })}
               </Notice>
