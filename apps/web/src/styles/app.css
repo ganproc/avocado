@@ -224,7 +224,6 @@
   gap: 2px var(--s2);
   padding: 7px var(--s2) 8px;
   border-radius: var(--radius);
-  border-left: 2px solid transparent;
   color: #cfdccd;
   text-decoration: none;
   transition: background 120ms var(--ease);
@@ -236,7 +235,11 @@
 
 .rail-route[aria-current="page"] {
   background: var(--pine-800);
-  border-left-color: var(--pine-300);
+  color: #f4f7ec;
+}
+
+.rail-route[aria-current="page"] .rail-route__rep {
+  font-weight: 500;
 }
 
 .rail-route__rep {
@@ -590,7 +593,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.board__count span {
+.board__count > div > span:not([class]) {
   color: var(--ink-3);
 }
 
