@@ -18,6 +18,16 @@ export function money(value: number): string {
   return `${currencyLabel} ${whole.format(value)}`;
 }
 
+/** The same figure for running text: label and number stay one token. */
+export function moneyNoBreak(value: number): string {
+  return `${currencyLabel}\u00a0${whole.format(value)}`;
+}
+
+/** FSI...PDI: keeps a Latin run or a figure intact inside an Arabic sentence. */
+export function isolate(text: string): string {
+  return `\u2068${text}\u2069`;
+}
+
 export function moneyCompact(value: number): string {
   return `${currencyLabel} ${compact.format(value)}`;
 }
