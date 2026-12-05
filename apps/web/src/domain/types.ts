@@ -1,0 +1,94 @@
+export type RouteState = "on-route" | "loading" | "closed" | "delayed";
+export type StopStatus = "done" | "planned" | "missed";
+export type OrderStatus = "confirmed" | "delivered" | "held" | "draft";
+export type StockState = "healthy" | "watch" | "short";
+export type AgingBucket = "current" | "d1_15" | "d16_30" | "d30_plus";
+
+export interface Stop {
+  id: string;
+  outlet: string;
+  channel: string;
+  at: string;
+  minutes: number;
+  status: StopStatus;
+  orderValue: number | null;
+}
+
+export interface RouteRun {
+  id: string;
+  code: string;
+  rep: string;
+  van: string;
+  state: RouteState;
+  plannedVisits: number;
+  completedVisits: number;
+  missedVisits: number;
+  valueToday: number;
+  stops: Stop[];
+}
+
+export interface Order {
+  id: string;
+  placedAt: string;
+  outlet: string;
+  channel: string;
+  rep: string;
+  route: string;
+  lines: number;
+  value: number;
+  status: OrderStatus;
+}
+
+export interface StockRow {
+  sku: string;
+  name: string;
+  category: string;
+  onHand: number;
+  dailyRate: number;
+  coverDays: number;
+  state: StockState;
+}
+
+export interface Receivable {
+  id: string;
+  outlet: string;
+  balance: number;
+  bucket: AgingBucket;
+  creditLimit: number;
+  daysOverdue: number;
+  held: boolean;
+}
+
+export interface ExceptionItem {
+  id: string;
+  kind: "missed-visit" | "credit-hold" | "stock-out" | "price-claim";
+  title: string;
+  detail: string;
+  at: string;
+  severity: "critical" | "warning";
+  owner: string;
+}
+
+export interface DaySummary {
+  date: string;
+  cycleDay: number;
+  cycleLength: number;
+  depot: string;
+  netSales: number;
+  netSalesTarget: number;
+  salesTrend: number[];
+  orders: number;
+  ordersTrend: number[];
+  visitsDone: number;
+  visitsPlanned: number;
+  visitsTrend: number[];
+  outstanding: number;
+  overdue30: number;
+  outstandingTrend: number[];
+  cashCollected: number;
+  repsOut: number;
+  repsTotal: number;
+  nowLabel: string;
+  dayStartHour: number;
+  dayEndHour: number;
+}

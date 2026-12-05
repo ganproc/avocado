@@ -1,0 +1,84 @@
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 400 700;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url("/fonts/archivo-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 400 700;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url("/fonts/archivo-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  /* shell */
+  --pine-950: #071511;
+  --pine-900: #0c211c;
+  --pine-850: #0f2922;
+  --pine-800: #13332b;
+  --pine-700: #1c4a3d;
+  --pine-500: #2f6f59;
+  --pine-300: #8fb8a8;
+  --pine-100: #d8e6dc;
+
+  /* ground */
+  --sage-100: #edeee6;
+  --sage-200: #e3e5d9;
+  --bone: #f9f9f3;
+  --bone-2: #f2f3ea;
+  --line: #d5d8c9;
+  --line-2: #bfc5b1;
+
+  /* ink */
+  --ink: #0f1a15;
+  --ink-2: #384740;
+  --ink-3: #5d6d64;
+
+  /* state */
+  --ochre: #9a5b0c;
+  --ochre-soft: #f1e4cc;
+  --clay: #9c3524;
+  --clay-soft: #f3ddd6;
+  --slate: #3a5674;
+  --slate-soft: #dfe6ee;
+  --olive: #5f7026;
+  --olive-soft: #e8ecd4;
+
+  /* data series */
+  --data-1: #1c4a3d;
+  --data-2: #6f8434;
+  --data-3: #b5792a;
+  --data-4: #4a6a86;
+
+  /* type */
+  --fs-11: 0.6875rem;
+  --fs-12: 0.75rem;
+  --fs-13: 0.8125rem;
+  --fs-14: 0.875rem;
+  --fs-16: 1rem;
+  --fs-20: 1.25rem;
+  --fs-26: 1.625rem;
+  --fs-32: 2rem;
+
+  /* space */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 20px;
+  --s6: 24px;
+  --s8: 32px;
+
+  --radius: 3px;
+  --header-h: 56px;
+  --rail-w: 244px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
