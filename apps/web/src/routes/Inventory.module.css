@@ -1,0 +1,130 @@
+.product {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.cover {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.days {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+
+.bar {
+  inline-size: 64px;
+  block-size: 4px;
+  border-radius: 3px;
+  background: var(--sage-200);
+  overflow: hidden;
+}
+
+.fill {
+  display: block;
+  block-size: 100%;
+  background: var(--pine-500);
+}
+
+.fillWatch {
+  background: var(--ochre);
+}
+
+.fillShort {
+  background: var(--clay);
+}
+
+/* Card mode has no header row, so the numbers that are not self-evident name themselves. */
+.cellLabel {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .stock .colCategory {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .stock table,
+  .stock thead,
+  .stock tbody {
+    display: block;
+    inline-size: 100%;
+  }
+
+  .stock thead {
+    display: none;
+  }
+
+  .stock tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "sku state"
+      "product product"
+      "onhand rate"
+      "cover cover";
+    gap: 2px var(--s2);
+    padding: 9px var(--s4);
+    border-block-end: 1px solid var(--sage-200);
+  }
+
+  .stock tbody tr:last-child {
+    border-block-end: none;
+  }
+
+  .stock td {
+    display: block;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+  }
+
+  .stock .colSku {
+    grid-area: sku;
+    font-weight: 500;
+  }
+
+  .stock .colState {
+    grid-area: state;
+    justify-self: end;
+  }
+
+  .stock .colProduct {
+    grid-area: product;
+    font-size: var(--fs-12);
+    color: var(--ink-3);
+  }
+
+  .stock .colOnHand {
+    grid-area: onhand;
+    font-size: var(--fs-12);
+  }
+
+  .stock .colRate {
+    grid-area: rate;
+    justify-self: end;
+    font-size: var(--fs-12);
+    color: var(--ink-3);
+  }
+
+  .stock .colCover {
+    grid-area: cover;
+    font-size: var(--fs-12);
+  }
+
+  .stock .colCategory {
+    display: none;
+  }
+
+  .stock .cellLabel {
+    display: inline;
+  }
+
+  .stock .cellLabel::after {
+    content: " ";
+  }
+}
