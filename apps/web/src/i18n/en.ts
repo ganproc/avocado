@@ -4,6 +4,7 @@ export const en = {
     tagline: "Distribution control",
   },
   header: {
+    dayLabel: "The day this board shows",
     groups: {
       outlets: "Outlets",
       orders: "Orders",
@@ -117,6 +118,9 @@ export const en = {
     },
   },
   orders: {
+    matched_one: "{{count}} order matches \u201c{{query}}\u201d",
+    matched_other: "{{count}} orders match \u201c{{query}}\u201d",
+    clearMatch: "Clear the match",
     title: "Order book",
     meta: "Every order written against a route today, with the credit decision that let it through.",
     panel: "Today's orders",

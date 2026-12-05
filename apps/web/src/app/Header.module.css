@@ -29,6 +29,8 @@
 }
 
 .day {
+  display: inline-flex;
+  align-items: center;
   gap: var(--s2);
   height: 30px;
   padding: 0 10px;
@@ -37,12 +39,7 @@
   border-radius: var(--radius);
   color: #e8eee2;
   font-size: var(--fs-13);
-  transition: background 120ms var(--ease), border-color 120ms var(--ease);
-}
-
-.day:hover {
-  background: var(--pine-800);
-  border-color: var(--pine-700);
+  white-space: nowrap;
 }
 
 .day small {

@@ -2,8 +2,7 @@ import { useTranslation } from "react-i18next";
 import { useDay } from "../api/queries";
 import { shortDate } from "../domain/format";
 import { LOCALES, useLocale, type Locale } from "../i18n";
-import { Button, Select, cx } from "../ui";
-import { IconChevron } from "../ui/Icons";
+import { Select, cx } from "../ui";
 import { GlobalSearch } from "./GlobalSearch";
 import s from "./Header.module.css";
 
@@ -25,10 +24,12 @@ export function Header({ className }: { className?: string }) {
         <span className={s.tagline}>{t("app.tagline")}</span>
       </div>
 
-      <Button variant="bare" className={s.day} iconRight={<IconChevron />}>
+      {/* The depot works one day at a time and the app holds one sheet, so this
+          is the day it is, not a control that moves. */}
+      <div className={s.day} role="group" aria-label={t("header.dayLabel")}>
         <span>{shortDate(date)}</span>
         <small>{t("header.cycle", { day: day.data?.cycleDay ?? 5 })}</small>
-      </Button>
+      </div>
 
       <GlobalSearch className={s.search} />
 

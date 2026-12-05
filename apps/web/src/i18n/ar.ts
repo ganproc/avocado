@@ -6,6 +6,7 @@ export const ar: Resources = {
     tagline: "التحكم في التوزيع",
   },
   header: {
+    dayLabel: "اليوم الذي تعرضه اللوحة",
     groups: {
       outlets: "المنافذ",
       orders: "الطلبات",
@@ -119,6 +120,9 @@ export const ar: Resources = {
     },
   },
   orders: {
+    matched_one: "طلب واحد يطابق \u201c{{query}}\u201d",
+    matched_other: "{{count}} طلبات تطابق \u201c{{query}}\u201d",
+    clearMatch: "امسح المطابقة",
     title: "دفتر الطلبات",
     meta: "كل طلب مسجل على خط اليوم، مع قرار الائتمان الذي أتاحه.",
     panel: "طلبات اليوم",

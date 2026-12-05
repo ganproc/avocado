@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router-dom";
 import { useStock } from "../api/queries";
 import { isolate, number } from "../domain/format";
 import { stockState } from "../domain/status";
@@ -43,7 +44,9 @@ const sortValue = (row: StockRow, key: SortKey): string | number => {
 export function Inventory() {
   const { t } = useTranslation();
   const stock = useStock();
-  const [query, setQuery] = useState("");
+  const [params, setParams] = useSearchParams();
+  // A search hit arrives with the words already in the field.
+  const [query, setQuery] = useState(() => params.get("q") ?? "");
   const [category, setCategory] = useState("all");
   const [state, setState] = useState("all");
   const [sort, setSort] = useState<DataSort>({ key: "coverDays", dir: "asc" });
@@ -66,6 +69,13 @@ export function Inventory() {
     () => sortBy(filtered, (row) => sortValue(row, sort.key as SortKey), sort.dir),
     [filtered, sort],
   );
+
+  const dropQueryParam = () => {
+    if (!params.has("q")) return;
+    const next = new URLSearchParams(params);
+    next.delete("q");
+    setParams(next, { replace: true });
+  };
 
   const underFive = rows.filter((row) => row.coverDays < 5).length;
   const filtering = query.trim() !== "" || category !== "all" || state !== "all";
@@ -195,7 +205,10 @@ export function Inventory() {
                   placeholder={t("inventory.search")}
                   variant="surface"
                   value={query}
-                  onValueChange={setQuery}
+                  onValueChange={(value) => {
+                    setQuery(value);
+                    dropQueryParam();
+                  }}
                 />
                 <Select
                   label={t("inventory.columns.category")}
@@ -230,6 +243,7 @@ export function Inventory() {
                         setQuery("");
                         setCategory("all");
                         setState("all");
+                        dropQueryParam();
                       }}
                     >
                       {t("inventory.clear")}

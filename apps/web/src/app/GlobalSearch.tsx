@@ -37,7 +37,7 @@ function SearchResults({ query, onGo }: { query: string; onGo: () => void }) {
     .slice(0, PER_GROUP)
     .map((row) => ({
       key: `outlet-${row.id}`,
-      to: "/outlets",
+      to: `/outlets?q=${encodeURIComponent(row.name)}`,
       label: row.name,
       detail: `${row.area} · ${t(outletStatus[row.state].labelKey)}`,
     }));
@@ -52,7 +52,7 @@ function SearchResults({ query, onGo }: { query: string; onGo: () => void }) {
     .slice(0, PER_GROUP)
     .map((row) => ({
       key: `order-${row.id}`,
-      to: "/orders",
+      to: `/orders?q=${encodeURIComponent(row.id)}`,
       label: `${row.id} · ${row.outlet}`,
       detail: `${money(row.value)} · ${t(orderStatus[row.status].labelKey)}`,
     }));
@@ -62,7 +62,7 @@ function SearchResults({ query, onGo }: { query: string; onGo: () => void }) {
     .slice(0, PER_GROUP)
     .map((row) => ({
       key: `sku-${row.sku}`,
-      to: "/inventory",
+      to: `/inventory?q=${encodeURIComponent(row.name)}`,
       label: row.name,
       detail: `${row.sku} · ${t(stockState[row.state].labelKey)}`,
     }));

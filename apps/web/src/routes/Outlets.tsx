@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router-dom";
 import { useOutlets } from "../api/queries";
 import { isolate, money, shortDate } from "../domain/format";
 import { outletStatus } from "../domain/status";
@@ -42,7 +43,9 @@ const sortValue = (row: Outlet, key: SortKey): string | number => {
 export function Outlets() {
   const { t } = useTranslation();
   const outlets = useOutlets();
-  const [query, setQuery] = useState("");
+  const [params, setParams] = useSearchParams();
+  // A search hit arrives with the words already in the field.
+  const [query, setQuery] = useState(() => params.get("q") ?? "");
   const [channel, setChannel] = useState("all");
   const [credit, setCredit] = useState("all");
   const [route, setRoute] = useState("all");
@@ -78,7 +81,15 @@ export function Outlets() {
   const page = pageOf(sorted, pageIndex, PAGE_SIZE);
   const filtering = query.trim() !== "" || channel !== "all" || credit !== "all" || route !== "all";
 
+  const dropQueryParam = () => {
+    if (!params.has("q")) return;
+    const next = new URLSearchParams(params);
+    next.delete("q");
+    setParams(next, { replace: true });
+  };
+
   const clearFilters = () => {
+    dropQueryParam();
     setQuery("");
     setChannel("all");
     setCredit("all");
@@ -196,6 +207,7 @@ export function Outlets() {
                   onValueChange={(value) => {
                     setQuery(value);
                     setPageIndex(0);
+                    dropQueryParam();
                   }}
                 />
                 <Select
