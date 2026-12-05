@@ -1,4 +1,5 @@
 import { Route, Routes } from "react-router-dom";
+import { DayProvider } from "./DayContext";
 import { AppShell } from "./AppShell";
 import { Dashboard } from "../routes/Dashboard";
 import { Orders } from "../routes/Orders";
@@ -10,7 +11,8 @@ import { NotFound } from "../routes/NotFound";
 
 export function App() {
   return (
-    <Routes>
+    <DayProvider>
+      <Routes>
       <Route element={<AppShell />}>
         <Route index element={<Dashboard />} />
         <Route path="orders" element={<Orders />} />
@@ -20,6 +22,7 @@ export function App() {
         <Route path="collections" element={<Collections />} />
         <Route path="*" element={<NotFound />} />
       </Route>
-    </Routes>
+      </Routes>
+    </DayProvider>
   );
 }

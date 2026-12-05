@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
+  DayRef,
   DaySummary,
   Visit,
   ExceptionItem,
@@ -9,46 +10,55 @@ import type {
   RouteRun,
   StockRow,
 } from "../domain/types";
+import { useSelectedDay } from "../app/DayContext";
 import { getJson, postJson } from "./client";
 
-export const dayQuery = {
-  queryKey: ["day"],
-  queryFn: () => getJson<DaySummary>("/api/day"),
+const withDay = (path: string, date: string) => `${path}?day=${date}`;
+
+export const daysQuery = {
+  queryKey: ["days"],
+  queryFn: () => getJson<{ days: DayRef[]; today: string }>("/api/days"),
 };
 
-export const routesQuery = {
-  queryKey: ["routes"],
-  queryFn: () => getJson<RouteRun[]>("/api/routes"),
-};
+/** Every read takes the day, so two days can never be shown as one. */
+export const dayQuery = (date: string) => ({
+  queryKey: ["day", date],
+  queryFn: () => getJson<DaySummary>(withDay("/api/day", date)),
+});
 
-export const ordersQuery = {
-  queryKey: ["orders"],
-  queryFn: () => getJson<Order[]>("/api/orders"),
+export const routesQuery = (date: string) => ({
+  queryKey: ["routes", date],
+  queryFn: () => getJson<RouteRun[]>(withDay("/api/routes", date)),
+});
+
+export const ordersQuery = (date: string) => ({
+  queryKey: ["orders", date],
+  queryFn: () => getJson<Order[]>(withDay("/api/orders", date)),
   // The book is a chronological list, so it reads by time however the rows
   // arrive: an order written now belongs among the rows it was placed with,
   // not at the bottom.
   select: (rows: Order[]) => [...rows].sort((a, b) => a.placedAt.localeCompare(b.placedAt)),
-};
+});
 
-export const outletsQuery = {
-  queryKey: ["outlets"],
-  queryFn: () => getJson<Outlet[]>("/api/outlets"),
-};
+export const outletsQuery = (date: string) => ({
+  queryKey: ["outlets", date],
+  queryFn: () => getJson<Outlet[]>(withDay("/api/outlets", date)),
+});
 
-export const stockQuery = {
-  queryKey: ["stock"],
-  queryFn: () => getJson<StockRow[]>("/api/stock"),
-};
+export const stockQuery = (date: string) => ({
+  queryKey: ["stock", date],
+  queryFn: () => getJson<StockRow[]>(withDay("/api/stock", date)),
+});
 
-export const receivablesQuery = {
-  queryKey: ["receivables"],
-  queryFn: () => getJson<Receivable[]>("/api/receivables"),
-};
+export const receivablesQuery = (date: string) => ({
+  queryKey: ["receivables", date],
+  queryFn: () => getJson<Receivable[]>(withDay("/api/receivables", date)),
+});
 
-export const exceptionsQuery = {
-  queryKey: ["exceptions"],
-  queryFn: () => getJson<ExceptionItem[]>("/api/exceptions"),
-};
+export const exceptionsQuery = (date: string) => ({
+  queryKey: ["exceptions", date],
+  queryFn: () => getJson<ExceptionItem[]>(withDay("/api/exceptions", date)),
+});
 
 /** What the new-order form sends; the server owns the id, the time and the status. */
 export interface NewOrderInput {
@@ -92,29 +102,36 @@ export function useLogVisit() {
 }
 
 export function useDay() {
-  return useQuery(dayQuery);
+  const { date } = useSelectedDay();
+  return useQuery(dayQuery(date));
 }
 
 export function useRoutes() {
-  return useQuery(routesQuery);
+  const { date } = useSelectedDay();
+  return useQuery(routesQuery(date));
 }
 
 export function useOrders() {
-  return useQuery(ordersQuery);
+  const { date } = useSelectedDay();
+  return useQuery(ordersQuery(date));
 }
 
 export function useOutlets() {
-  return useQuery(outletsQuery);
+  const { date } = useSelectedDay();
+  return useQuery(outletsQuery(date));
 }
 
 export function useStock() {
-  return useQuery(stockQuery);
+  const { date } = useSelectedDay();
+  return useQuery(stockQuery(date));
 }
 
 export function useReceivables() {
-  return useQuery(receivablesQuery);
+  const { date } = useSelectedDay();
+  return useQuery(receivablesQuery(date));
 }
 
 export function useExceptions() {
-  return useQuery(exceptionsQuery);
+  const { date } = useSelectedDay();
+  return useQuery(exceptionsQuery(date));
 }

@@ -28,23 +28,8 @@
   letter-spacing: 0.02em;
 }
 
-.day {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s2);
-  height: 30px;
-  padding: 0 10px;
-  background: var(--pine-850);
-  border: 1px solid var(--pine-800);
-  border-radius: var(--radius);
-  color: #e8eee2;
-  font-size: var(--fs-13);
-  white-space: nowrap;
-}
-
-.day small {
-  color: var(--pine-300);
-  font-size: var(--fs-11);
+.daySelect {
+  min-inline-size: 158px;
 }
 
 .search {

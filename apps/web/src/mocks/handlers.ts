@@ -1,6 +1,7 @@
 import { delay, http, HttpResponse } from "msw";
 import type { Order, RouteRun, Visit } from "../domain/types";
-import { exceptions, orders, outlets, receivables, routes, stock, summary } from "./data";
+import { DAYS, TODAY, orders, outlets, routes, summary } from "./data";
+import { dayBundle, isKnownDay } from "./dayData";
 
 const latency = () => delay(180 + Math.round(Math.random() * 220));
 
@@ -36,16 +37,14 @@ function withToday(trend: number[], today: number): number[] {
   return [...trend.slice(0, -1), today];
 }
 
-export const handlers = [
-  http.get("/api/day", async () => {
-    await latency();
-    // An order written today, from the form or from a visit, is a sale today:
-    // the ledger, the board and the book read the same numbers.
-    const written = book.slice(orders.length);
-    const netSales = summary.netSales + written.reduce((total, order) => total + order.value, 0);
-    const ordersToday = summary.orders + written.length;
-    const visitsDone = summary.visitsDone + visits.length;
-    return HttpResponse.json({
+/** The live numbers today, with the orders written so far folded in. */
+function liveBundle() {
+  const written = book.slice(orders.length);
+  const netSales = summary.netSales + written.reduce((total, order) => total + order.value, 0);
+  const ordersToday = summary.orders + written.length;
+  const visitsDone = summary.visitsDone + visits.length;
+  return {
+    summary: {
       ...summary,
       netSales,
       salesTrend: withToday(summary.salesTrend, netSales),
@@ -53,19 +52,49 @@ export const handlers = [
       ordersTrend: withToday(summary.ordersTrend, ordersToday),
       visitsDone,
       visitsTrend: withToday(summary.visitsTrend, visitsDone),
-    });
-  }),
-  http.get("/api/routes", async () => {
+    },
+    routes: board,
+    orders: book,
+  };
+}
+
+function bundleFor(day: string) {
+  return dayBundle(day, liveBundle());
+}
+
+/** Which day the caller is reading: an unknown day falls back to today. */
+function requestedDay(request: Request): string {
+  const day = new URL(request.url).searchParams.get("day") ?? TODAY;
+  return isKnownDay(day) ? day : TODAY;
+}
+
+export const handlers = [
+  http.get("/api/days", async () => {
     await latency();
-    return HttpResponse.json(board);
+    return HttpResponse.json({ days: DAYS, today: TODAY });
   }),
-  http.get("/api/outlets", async () => {
+  http.get("/api/day", async ({ request }) => {
     await latency();
-    return HttpResponse.json(outlets);
+    return HttpResponse.json(bundleFor(requestedDay(request)).summary);
   }),
-  http.get("/api/orders", async () => {
+  http.get("/api/routes", async ({ request }) => {
     await latency();
-    return HttpResponse.json(book);
+    const day = requestedDay(request);
+    return HttpResponse.json(bundleFor(day).routes);
+  }),
+  http.get("/api/outlets", async ({ request }) => {
+    await latency();
+    const day = requestedDay(request);
+    if (day === TODAY) return HttpResponse.json(outlets);
+    // One outlet carries one balance: the day's ledger decides it, the same
+    // numbers Collections reads.
+    const ledger = new Map(bundleFor(day).receivables.map((row) => [row.outlet, row.balance]));
+    return HttpResponse.json(outlets.map((row) => (ledger.has(row.name) ? { ...row, balance: ledger.get(row.name) as number } : row)));
+  }),
+  http.get("/api/orders", async ({ request }) => {
+    await latency();
+    const day = requestedDay(request);
+    return HttpResponse.json(bundleFor(day).orders);
   }),
   http.post("/api/orders", async ({ request }) => {
     await latency();
@@ -147,16 +176,16 @@ export const handlers = [
     visits = [...visits, visit];
     return HttpResponse.json(visit, { status: 201 });
   }),
-  http.get("/api/stock", async () => {
+  http.get("/api/stock", async ({ request }) => {
     await latency();
-    return HttpResponse.json(stock);
+    return HttpResponse.json(bundleFor(requestedDay(request)).stock);
   }),
-  http.get("/api/receivables", async () => {
+  http.get("/api/receivables", async ({ request }) => {
     await latency();
-    return HttpResponse.json(receivables);
+    return HttpResponse.json(bundleFor(requestedDay(request)).receivables);
   }),
-  http.get("/api/exceptions", async () => {
+  http.get("/api/exceptions", async ({ request }) => {
     await latency();
-    return HttpResponse.json(exceptions);
+    return HttpResponse.json(bundleFor(requestedDay(request)).exceptions);
   }),
 ];

@@ -7,6 +7,7 @@ export const ar: Resources = {
   },
   header: {
     dayLabel: "اليوم الذي تعرضه اللوحة",
+    dayOption: "{{date}} · يوم {{day}}",
     groups: {
       outlets: "المنافذ",
       orders: "الطلبات",
@@ -60,6 +61,7 @@ export const ar: Resources = {
     depot: "مستودع القاهرة الشمالية",
     cycleLine: "دورة الربع الرابع، يوم {{day}} من {{length}}",
     boardLive: "اللوحة محدثة {{time}}",
+    boardClosed: "أُغلق اليوم في {{time}}",
     actions: {
       logVisit: "تسجيل زيارة",
       exportDay: "تصدير كشف اليوم",
@@ -68,6 +70,7 @@ export const ar: Resources = {
     ledger: {
       label: "اليوم في لمحة",
       netSales: "صافي المبيعات اليوم",
+      netSalesClosed: "صافي المبيعات",
       ordersBooked: "الطلبات المسجلة",
       visitsCompleted: "الزيارات المكتملة",
       outstanding: "المستحقات",

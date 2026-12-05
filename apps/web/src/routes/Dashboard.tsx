@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import { useSelectedDay } from "../app/DayContext";
 import { useDay, useExceptions, useOrders, useReceivables, useRoutes, useStock } from "../api/queries";
 import type { AgingBucket, Receivable, RouteRun, StockRow, StockState } from "../domain/types";
 import { clock, isolate, keepWhole, longDate, money, moneyCompact, moneyNoBreak, number, percent } from "../domain/format";
@@ -70,6 +71,7 @@ export function Dashboard() {
   const stock = useStock();
   const receivables = useReceivables();
   const { exportSheet, ready: sheetReady } = useDaySheet();
+  const { isToday } = useSelectedDay();
   const [logOpen, setLogOpen] = useState(false);
   const [logged, setLogged] = useState<string | null>(null);
   const orders = useOrders();
@@ -95,12 +97,15 @@ export function Dashboard() {
               day: day.data?.cycleDay ?? 5,
               length: day.data?.cycleLength ?? 26,
             })}{" "}
-            · {t("dashboard.boardLive", { time: day.data?.nowLabel ?? "14:32" })}
+            ·{" "}
+            {day.data?.closed
+              ? t("dashboard.boardClosed", { time: day.data.nowLabel })
+              : t("dashboard.boardLive", { time: day.data?.nowLabel ?? "14:32" })}
           </>
         }
         actions={
           <>
-            <Button variant="quiet" onClick={() => setLogOpen(true)}>
+            <Button variant="quiet" onClick={() => setLogOpen(true)} disabled={!isToday}>
               {t("dashboard.actions.logVisit")}
             </Button>
             <Button onClick={exportSheet} disabled={!sheetReady}>
@@ -115,7 +120,7 @@ export function Dashboard() {
 
       <MetricLedger label={t("dashboard.ledger.label")}>
         <MetricCell
-          label={t("dashboard.ledger.netSales")}
+          label={day.data?.closed ? t("dashboard.ledger.netSalesClosed") : t("dashboard.ledger.netSales")}
           note={
             day.data
               ? t("common.ofTarget", { value: percent(day.data.netSales / day.data.netSalesTarget) })

@@ -95,6 +95,15 @@ export interface ExceptionItem {
   owner: string;
 }
 
+/** One day the depot can open: the cycle day and the numbers the day closed on. */
+export interface DayRef {
+  date: string;
+  cycleDay: number;
+  netSales: number;
+  orders: number;
+  visitsDone: number;
+}
+
 export interface DaySummary {
   date: string;
   cycleDay: number;
@@ -117,4 +126,6 @@ export interface DaySummary {
   nowLabel: string;
   dayStartHour: number;
   dayEndHour: number;
+  /** A day that is over: its numbers are final and nothing can be logged on it. */
+  closed: boolean;
 }

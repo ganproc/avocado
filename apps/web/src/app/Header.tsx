@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { useDay } from "../api/queries";
+import { useSelectedDay } from "./DayContext";
 import { shortDate } from "../domain/format";
 import { LOCALES, useLocale, type Locale } from "../i18n";
 import { Select, cx } from "../ui";
@@ -14,8 +14,7 @@ const localeNames: Record<Locale, string> = {
 export function Header({ className }: { className?: string }) {
   const { t } = useTranslation();
   const { locale, setLocale } = useLocale();
-  const day = useDay();
-  const date = day.data?.date ?? "2026-12-05";
+  const { date, setDate, days } = useSelectedDay();
 
   return (
     <header className={cx(s.hdr, className)}>
@@ -24,12 +23,20 @@ export function Header({ className }: { className?: string }) {
         <span className={s.tagline}>{t("app.tagline")}</span>
       </div>
 
-      {/* The depot works one day at a time and the app holds one sheet, so this
-          is the day it is, not a control that moves. */}
-      <div className={s.day} role="group" aria-label={t("header.dayLabel")}>
-        <span>{shortDate(date)}</span>
-        <small>{t("header.cycle", { day: day.data?.cycleDay ?? 5 })}</small>
-      </div>
+      {/* The depot works one day at a time: this picks which day every screen
+          reads, and the sheet has seven of them. */}
+      <Select
+        label={t("header.dayLabel")}
+        variant="chrome"
+        className={s.daySelect}
+        value={date}
+        onChange={setDate}
+        placeholder={shortDate(date)}
+        options={days.map((day) => ({
+          value: day.date,
+          label: t("header.dayOption", { date: shortDate(day.date), day: day.cycleDay }),
+        }))}
+      />
 
       <GlobalSearch className={s.search} />
 

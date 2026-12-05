@@ -1,4 +1,5 @@
 import type {
+  DayRef,
   DaySummary,
   ExceptionItem,
   Order,
@@ -10,7 +11,24 @@ import type {
   StopStatus,
 } from "../domain/types";
 
-const DAY = "2026-12-05";
+export const TODAY = "2026-12-05";
+
+const DAY = TODAY;
+
+/**
+ * The seven days the depot has on the sheet, oldest first: the six the
+ * sparklines have always carried plus today. Each day's figures are the same
+ * ones the trends print, so the ledger and the chart cannot disagree.
+ */
+export const DAYS: DayRef[] = [
+  { date: "2026-11-29", cycleDay: 25, netSales: 286400, orders: 118, visitsDone: 52 },
+  { date: "2026-11-30", cycleDay: 26, netSales: 312900, orders: 132, visitsDone: 58 },
+  { date: "2026-12-01", cycleDay: 1, netSales: 298100, orders: 127, visitsDone: 55 },
+  { date: "2026-12-02", cycleDay: 2, netSales: 355600, orders: 151, visitsDone: 61 },
+  { date: "2026-12-03", cycleDay: 3, netSales: 371200, orders: 163, visitsDone: 63 },
+  { date: "2026-12-04", cycleDay: 4, netSales: 328000, orders: 143, visitsDone: 38 },
+  { date: TODAY, cycleDay: 5, netSales: 341780, orders: 146, visitsDone: 36 },
+];
 
 type StopRow = [outlet: string, channel: string, at: string, minutes: number, status: StopStatus, value?: number];
 
@@ -250,6 +268,7 @@ export const summary: DaySummary = {
   nowLabel: "14:32",
   dayStartHour: 7,
   dayEndHour: 19,
+  closed: false,
 };
 
 /* ---------------------------------------------------------------- outlets */

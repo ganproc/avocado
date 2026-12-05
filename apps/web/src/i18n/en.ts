@@ -5,6 +5,7 @@ export const en = {
   },
   header: {
     dayLabel: "The day this board shows",
+    dayOption: "{{date}} · day {{day}}",
     groups: {
       outlets: "Outlets",
       orders: "Orders",
@@ -58,6 +59,7 @@ export const en = {
     depot: "Cairo North depot",
     cycleLine: "Q4 cycle, day {{day}} of {{length}}",
     boardLive: "board live at {{time}}",
+    boardClosed: "board closed at {{time}}",
     actions: {
       logVisit: "Log a visit",
       exportDay: "Export day sheet",
@@ -66,6 +68,7 @@ export const en = {
     ledger: {
       label: "Today at a glance",
       netSales: "Net sales today",
+      netSalesClosed: "Net sales",
       ordersBooked: "Orders booked",
       visitsCompleted: "Visits completed",
       outstanding: "Outstanding",
