@@ -101,6 +101,61 @@ export function useLogVisit() {
   });
 }
 
+export interface NewOutletInput {
+  name: string;
+  channel: string;
+  area: string;
+  route: string;
+  creditLimit: number;
+}
+
+export function useAddOutlet() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: NewOutletInput) => postJson<Outlet>("/api/outlets", input),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ["outlets"] });
+    },
+  });
+}
+
+export interface PaymentInput {
+  outlet: string;
+  amount: number;
+  method: string;
+  reference: string;
+}
+
+export function useRecordPayment() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: PaymentInput) => postJson<{ id: string }>("/api/payments", input),
+    onSuccess: () => {
+      // One outlet carries one balance, and the day's cash moves with it.
+      void client.invalidateQueries({ queryKey: ["receivables"] });
+      void client.invalidateQueries({ queryKey: ["outlets"] });
+      void client.invalidateQueries({ queryKey: ["day"] });
+    },
+  });
+}
+
+export interface ReceiptInput {
+  sku: string;
+  quantity: number;
+  reference: string;
+}
+
+export function useBookReceipt() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: ReceiptInput) => postJson<{ id: string }>("/api/receipts", input),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ["stock"] });
+      void client.invalidateQueries({ queryKey: ["exceptions"] });
+    },
+  });
+}
+
 export function useDay() {
   const { date } = useSelectedDay();
   return useQuery(dayQuery(date));

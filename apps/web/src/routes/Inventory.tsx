@@ -1,8 +1,11 @@
+import { useSelectedDay } from "../app/DayContext";
+import { Notice } from "../ui";
+import { BookReceiptDialog } from "../features/actions/BookReceiptDialog";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import { useStock } from "../api/queries";
-import { isolate, number } from "../domain/format";
+import { isolate, number, keepWhole } from "../domain/format";
 import { stockState } from "../domain/status";
 import type { StockRow } from "../domain/types";
 import {
@@ -43,6 +46,9 @@ const sortValue = (row: StockRow, key: SortKey): string | number => {
 
 export function Inventory() {
   const { t } = useTranslation();
+  const { isToday } = useSelectedDay();
+  const [receiptOpen, setReceiptOpen] = useState(false);
+  const [booked, setBooked] = useState<string | null>(null);
   const stock = useStock();
   const [params, setParams] = useSearchParams();
   // A search hit arrives with the words already in the field.
@@ -183,12 +189,19 @@ export function Inventory() {
         meta={t("inventory.meta", { skus: rows.length, short: underFive })}
         actions={
           <>
-            <Button>{t("inventory.receipt")}</Button>
+            <Button disabled={!isToday} onClick={() => setReceiptOpen(true)}>
+              {t("inventory.receipt")}
+            </Button>
             <Button variant="primary">{t("inventory.count")}</Button>
           </>
         }
       />
 
+      {booked ? (
+        <Notice dismissLabel={t("common.dismiss")} onDismiss={() => setBooked(null)}>
+          {t("inventory.recDone", { sku: isolate(keepWhole(booked as string)) })}
+        </Notice>
+      ) : null}
       <Panel title={t("inventory.panel")}>
         {stock.data ? (
           <DataTable
@@ -261,6 +274,12 @@ export function Inventory() {
           <SkeletonRows rows={8} />
         )}
       </Panel>
+      {receiptOpen ? (
+        <BookReceiptDialog
+          onClose={() => setReceiptOpen(false)}
+          onBooked={(sku) => setBooked(sku)}
+        />
+      ) : null}
     </>
   );
 }

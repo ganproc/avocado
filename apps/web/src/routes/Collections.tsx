@@ -1,7 +1,10 @@
+import { useSelectedDay } from "../app/DayContext";
+import { Notice } from "../ui";
+import { RecordPaymentDialog } from "../features/actions/RecordPaymentDialog";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useReceivables } from "../api/queries";
-import { isolate, money, number, percent } from "../domain/format";
+import { isolate, money, number, percent, keepWhole } from "../domain/format";
 import { bucketStatus } from "../domain/status";
 import type { AgingBucket, Receivable } from "../domain/types";
 import {
@@ -47,6 +50,9 @@ const sortValue = (row: Receivable, key: SortKey): string | number => {
 
 export function Collections() {
   const { t } = useTranslation();
+  const { isToday } = useSelectedDay();
+  const [payOpen, setPayOpen] = useState(false);
+  const [paid, setPaid] = useState<string | null>(null);
   const receivables = useReceivables();
   const [query, setQuery] = useState("");
   const [bucket, setBucket] = useState("all");
@@ -195,12 +201,19 @@ export function Collections() {
         })}
         actions={
           <>
-            <Button>{t("collections.payment")}</Button>
+            <Button disabled={!isToday} onClick={() => setPayOpen(true)}>
+              {t("collections.payment")}
+            </Button>
             <Button variant="primary">{t("collections.statement")}</Button>
           </>
         }
       />
 
+      {paid ? (
+        <Notice dismissLabel={t("common.dismiss")} onDismiss={() => setPaid(null)}>
+          {t("collections.payDone", { outlet: isolate(keepWhole(paid as string)) })}
+        </Notice>
+      ) : null}
       <MetricLedger label={t("collections.panel")}>
         {book.totals.map((item) => (
           <MetricCell
@@ -282,6 +295,12 @@ export function Collections() {
           <SkeletonRows rows={6} />
         )}
       </Panel>
+      {payOpen ? (
+        <RecordPaymentDialog
+          onClose={() => setPayOpen(false)}
+          onPaid={(outlet) => setPaid(outlet)}
+        />
+      ) : null}
     </>
   );
 }

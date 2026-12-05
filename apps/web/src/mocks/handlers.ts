@@ -1,6 +1,6 @@
 import { delay, http, HttpResponse } from "msw";
 import type { Order, RouteRun, Visit } from "../domain/types";
-import { DAYS, TODAY, orders, outlets, routes, summary } from "./data";
+import { DAYS, TODAY, orders, outlets, receivables, routes, stock, summary } from "./data";
 import { dayBundle, isKnownDay } from "./dayData";
 
 const latency = () => delay(180 + Math.round(Math.random() * 220));
@@ -16,6 +16,16 @@ let board: RouteRun[] = routes.map((route) => ({
   stops: route.stops.map((stop) => ({ ...stop })),
 }));
 let visits: Visit[] = [];
+
+// What the depot writes today: new accounts, money in, stock in. A past day is
+// a closed sheet and takes none of it.
+let outletRows = [...outlets];
+let ledgerRows = [...receivables];
+let shelf = [...stock];
+let cashIn = 0;
+let outletSequence = 900;
+let paymentSequence = 0;
+let receiptSequence = 0;
 let visitSequence = 0;
 
 const stops = routes.flatMap((route) => route.stops.map((stop) => ({ route, stop })));
@@ -48,6 +58,9 @@ function liveBundle() {
       ...summary,
       netSales,
       salesTrend: withToday(summary.salesTrend, netSales),
+      cashCollected: summary.cashCollected + cashIn,
+      outstanding: summary.outstanding - cashIn,
+      outstandingTrend: withToday(summary.outstandingTrend, summary.outstanding - cashIn),
       orders: ordersToday,
       ordersTrend: withToday(summary.ordersTrend, ordersToday),
       visitsDone,
@@ -85,11 +98,11 @@ export const handlers = [
   http.get("/api/outlets", async ({ request }) => {
     await latency();
     const day = requestedDay(request);
-    if (day === TODAY) return HttpResponse.json(outlets);
+    if (day === TODAY) return HttpResponse.json(outletRows);
     // One outlet carries one balance: the day's ledger decides it, the same
     // numbers Collections reads.
     const ledger = new Map(bundleFor(day).receivables.map((row) => [row.outlet, row.balance]));
-    return HttpResponse.json(outlets.map((row) => (ledger.has(row.name) ? { ...row, balance: ledger.get(row.name) as number } : row)));
+    return HttpResponse.json(outletRows.map((row) => (ledger.has(row.name) ? { ...row, balance: ledger.get(row.name) as number } : row)));
   }),
   http.get("/api/orders", async ({ request }) => {
     await latency();
@@ -178,11 +191,87 @@ export const handlers = [
   }),
   http.get("/api/stock", async ({ request }) => {
     await latency();
-    return HttpResponse.json(bundleFor(requestedDay(request)).stock);
+    const day = requestedDay(request);
+    return HttpResponse.json(day === TODAY ? shelf : bundleFor(day).stock);
   }),
   http.get("/api/receivables", async ({ request }) => {
     await latency();
-    return HttpResponse.json(bundleFor(requestedDay(request)).receivables);
+    const day = requestedDay(request);
+    return HttpResponse.json(day === TODAY ? ledgerRows : bundleFor(day).receivables);
+  }),
+  http.post("/api/outlets", async ({ request }) => {
+    await latency();
+    const body = (await request.json()) as Record<string, unknown>;
+    const name = String(body.name ?? "").trim();
+    const channel = String(body.channel ?? "").trim();
+    const area = String(body.area ?? "").trim();
+    const creditLimit = Number(body.creditLimit);
+
+    if (!name || !channel || !area) return HttpResponse.json({ message: "Name, channel and area are needed" }, { status: 400 });
+    if (outletRows.some((row) => row.name.toLowerCase() === name.toLowerCase())) {
+      return HttpResponse.json({ message: "That outlet is already on the book" }, { status: 409 });
+    }
+    if (!Number.isFinite(creditLimit) || creditLimit <= 0) {
+      return HttpResponse.json({ message: "A credit limit is needed" }, { status: 400 });
+    }
+
+    const route = routes.find((entry) => entry.code === String(body.route ?? "")) ?? routes[0];
+    outletSequence += 1;
+    const outlet = {
+      ...outlets[0],
+      id: `OT-${outletSequence}`,
+      name,
+      channel,
+      area,
+      route: route.code,
+      rep: route.rep,
+      creditLimit: Math.round(creditLimit),
+      balance: 0,
+      lastVisit: TODAY,
+    };
+    outletRows = [outlet, ...outletRows];
+    return HttpResponse.json(outlet, { status: 201 });
+  }),
+  http.post("/api/payments", async ({ request }) => {
+    await latency();
+    const body = (await request.json()) as Record<string, unknown>;
+    const outlet = String(body.outlet ?? "").trim();
+    const amount = Math.round(Number(body.amount));
+    const method = String(body.method ?? "cash");
+
+    const account = ledgerRows.find((row) => row.outlet === outlet);
+    if (!account) return HttpResponse.json({ message: "That outlet has no open balance" }, { status: 404 });
+    if (!Number.isFinite(amount) || amount <= 0) return HttpResponse.json({ message: "A payment needs an amount" }, { status: 400 });
+    if (amount > account.balance) return HttpResponse.json({ message: "That is more than the balance" }, { status: 400 });
+
+    const balance = account.balance - amount;
+    const bucket = balance === 0 ? "current" : account.bucket;
+    ledgerRows = ledgerRows.map((row) => (row.outlet === outlet ? { ...row, balance, bucket, held: balance === 0 ? false : row.held } : row));
+    outletRows = outletRows.map((row) => (row.name === outlet ? { ...row, balance: Math.max(0, row.balance - amount) } : row));
+    cashIn += amount;
+    paymentSequence += 1;
+    return HttpResponse.json(
+      { id: `PM-${2000 + paymentSequence}`, outlet, amount, method, balance, at: wallClock(new Date()) },
+      { status: 201 },
+    );
+  }),
+  http.post("/api/receipts", async ({ request }) => {
+    await latency();
+    const body = (await request.json()) as Record<string, unknown>;
+    const sku = String(body.sku ?? "");
+    const quantity = Math.round(Number(body.quantity));
+
+    const row = shelf.find((entry) => entry.sku === sku);
+    if (!row) return HttpResponse.json({ message: "Unknown SKU" }, { status: 404 });
+    if (!Number.isFinite(quantity) || quantity <= 0) return HttpResponse.json({ message: "A receipt needs a quantity" }, { status: 400 });
+
+    const onHand = row.onHand + quantity;
+    const coverDays = Math.round((onHand / Math.max(1, row.dailyRate)) * 10) / 10;
+    const state = coverDays < 4 ? ("short" as const) : coverDays < 7 ? ("watch" as const) : ("healthy" as const);
+    const updated = { ...row, onHand, coverDays, state };
+    shelf = shelf.map((entry) => (entry.sku === sku ? updated : entry));
+    receiptSequence += 1;
+    return HttpResponse.json({ id: `GR-${3000 + receiptSequence}`, ...updated }, { status: 201 });
   }),
   http.get("/api/exceptions", async ({ request }) => {
     await latency();

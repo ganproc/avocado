@@ -1,8 +1,11 @@
+import { useSelectedDay } from "../app/DayContext";
+import { Notice } from "../ui";
+import { AddOutletDialog } from "../features/actions/AddOutletDialog";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import { useOutlets } from "../api/queries";
-import { isolate, money, shortDate } from "../domain/format";
+import { isolate, money, shortDate, keepWhole } from "../domain/format";
 import { outletStatus } from "../domain/status";
 import type { Outlet } from "../domain/types";
 import {
@@ -42,6 +45,9 @@ const sortValue = (row: Outlet, key: SortKey): string | number => {
 
 export function Outlets() {
   const { t } = useTranslation();
+  const { isToday } = useSelectedDay();
+  const [addOpen, setAddOpen] = useState(false);
+  const [added, setAdded] = useState<string | null>(null);
   const outlets = useOutlets();
   const [params, setParams] = useSearchParams();
   // A search hit arrives with the words already in the field.
@@ -165,11 +171,18 @@ export function Outlets() {
         actions={
           <>
             <Button>{t("outlets.import")}</Button>
-            <Button variant="primary">{t("outlets.add")}</Button>
+            <Button variant="primary" disabled={!isToday} onClick={() => setAddOpen(true)}>
+              {t("outlets.add")}
+            </Button>
           </>
         }
       />
 
+      {added ? (
+        <Notice dismissLabel={t("common.dismiss")} onDismiss={() => setAdded(null)}>
+          {t("outlets.added", { outlet: isolate(keepWhole(added as string)) })}
+        </Notice>
+      ) : null}
       <Panel
         title={t("outlets.panel")}
         note={outlets.data ? t("outlets.count", { shown: sorted.length, total: rows.length }) : undefined}
@@ -271,6 +284,12 @@ export function Outlets() {
           <SkeletonRows rows={8} />
         )}
       </Panel>
+      {addOpen ? (
+        <AddOutletDialog
+          onClose={() => setAddOpen(false)}
+          onAdded={(outlet) => setAdded(outlet)}
+        />
+      ) : null}
     </>
   );
 }
