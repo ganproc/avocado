@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { SegmentedControl, SegmentedControlItem } from "@ui-sdk/react/segmented-control";
 import { cx } from "../cx";
 import s from "./SegmentedToggle.module.css";
 
@@ -18,7 +19,11 @@ export interface SegmentedToggleProps<T extends string> {
   className?: string;
 }
 
-/** One choice out of a small set, held in place while the rest of the screen changes. */
+/**
+ * One choice out of a small set, held in place while the rest of the screen changes.
+ * Behaviour (roving focus, arrow keys, the hidden radio group the form sees) comes
+ * from UI SDK; every pixel of it comes from this module's stylesheet.
+ */
 export function SegmentedToggle<T extends string>({
   label,
   value,
@@ -27,19 +32,21 @@ export function SegmentedToggle<T extends string>({
   className,
 }: SegmentedToggleProps<T>) {
   return (
-    <div role="group" aria-label={label} className={cx(s.group, className)}>
+    <SegmentedControl
+      className={cx(s.group, className)}
+      aria-label={label}
+      orientation="vertical"
+      value={value}
+      onValueChange={(next) => {
+        if (next !== null) onChange(next as T);
+      }}
+    >
       {options.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          aria-pressed={option.value === value}
-          className={s.option}
-          onClick={() => onChange(option.value)}
-        >
+        <SegmentedControlItem key={option.value} value={option.value} className={s.option}>
           <span>{option.label}</span>
           {option.meta ? <span className={s.meta}>{option.meta}</span> : null}
-        </button>
+        </SegmentedControlItem>
       ))}
-    </div>
+    </SegmentedControl>
   );
 }

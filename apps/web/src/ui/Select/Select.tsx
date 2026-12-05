@@ -1,4 +1,11 @@
-import type { ChangeEvent } from "react";
+import {
+  SelectContent,
+  SelectItem,
+  SelectItemText,
+  Select as SelectRoot,
+  SelectTrigger,
+  SelectValue,
+} from "@ui-sdk/react/select";
 import { cx } from "../cx";
 import { IconChevron } from "../Icons";
 import s from "./Select.module.css";
@@ -19,7 +26,10 @@ export interface SelectProps<T extends string> {
   className?: string;
 }
 
-/** A native select, so keyboard, screen readers and mobile pickers all behave. */
+/**
+ * One value out of a short list. The popup, its keyboard handling and the
+ * type-to-match on the trigger come from UI SDK; the chrome around it is ours.
+ */
 export function Select<T extends string>({
   label,
   value,
@@ -29,22 +39,28 @@ export function Select<T extends string>({
   className,
 }: SelectProps<T>) {
   return (
-    <label className={cx(s.field, s[variant], className)}>
-      <span className="visually-hidden">{label}</span>
-      <select
-        className={s.select}
+    <div className={cx(s.field, s[variant], className)}>
+      <SelectRoot<T>
         value={value}
-        onChange={(event: ChangeEvent<HTMLSelectElement>) => onChange(event.target.value as T)}
+        onValueChange={(next) => {
+          if (next !== null) onChange(next as T);
+        }}
+        items={options.map((option) => ({ value: option.value, label: option.label }))}
       >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-      <span className={s.chevron} aria-hidden="true">
-        <IconChevron />
-      </span>
-    </label>
+        <SelectTrigger className={s.trigger} aria-label={label}>
+          <SelectValue />
+          <span className={s.chevron} aria-hidden="true">
+            <IconChevron />
+          </span>
+        </SelectTrigger>
+        <SelectContent className={s.popup} sideOffset={6}>
+          {options.map((option) => (
+            <SelectItem key={option.value} value={option.value} className={s.item}>
+              <SelectItemText>{option.label}</SelectItemText>
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </SelectRoot>
+    </div>
   );
 }

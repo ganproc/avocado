@@ -25,7 +25,7 @@
   color: #eef2e6;
 }
 
-.option[aria-pressed="true"] {
+.option[aria-checked="true"] {
   background: var(--pine-800);
   color: #f4f7ec;
 }

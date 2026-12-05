@@ -4,32 +4,26 @@
   align-items: center;
 }
 
-.select {
+.trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
   inline-size: 100%;
-  appearance: none;
   cursor: pointer;
   font: inherit;
+  text-align: start;
   transition: background 120ms var(--ease), border-color 120ms var(--ease);
-}
-
-/* Arabic needs the extra pixel to stay legible at the chrome size. */
-:global([dir="rtl"]) .chrome .select {
-  font-size: var(--fs-14);
-}
-
-/* The list is drawn by the operating system, so it needs its own light colours. */
-.select option {
-  background: var(--bone);
-  color: var(--ink);
 }
 
 .chevron {
   position: absolute;
   inset-inline-end: 9px;
+  top: 50%;
+  translate: 0 -50%;
   pointer-events: none;
 }
 
-.chrome .select {
+.chrome .trigger {
   height: 30px;
   padding-inline: 10px 26px;
   background: var(--pine-850);
@@ -39,7 +33,7 @@
   font-size: var(--fs-13);
 }
 
-.chrome .select:hover {
+.chrome .trigger:hover {
   background: var(--pine-800);
   border-color: var(--pine-700);
 }
@@ -48,7 +42,7 @@
   color: var(--pine-300);
 }
 
-.surface .select {
+.surface .trigger {
   height: 32px;
   padding-inline: 10px 28px;
   background: var(--bone);
@@ -58,10 +52,51 @@
   font-size: var(--fs-13);
 }
 
-.surface .select:hover {
+.surface .trigger:hover {
   border-color: var(--ink-3);
 }
 
 .surface .chevron {
   color: var(--ink-3);
+}
+
+/* Arabic needs the extra pixel to stay legible at the chrome size. */
+:global([dir="rtl"]) .chrome .trigger {
+  font-size: var(--fs-14);
+}
+
+/* The list floats over the page, so it gets the one shadow in the app. */
+.popup {
+  z-index: 40;
+  min-inline-size: 150px;
+  padding: var(--s1);
+  background: var(--bone);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 24px rgb(7 21 17 / 0.18);
+  color: var(--ink);
+  font-size: var(--fs-13);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  padding: 6px var(--s2);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.item[data-highlighted] {
+  background: var(--sage-100);
+}
+
+.item[aria-selected="true"] {
+  color: var(--pine-700);
+  font-weight: 600;
+}
+
+:global([dir="rtl"]) .item {
+  font-size: var(--fs-14);
 }
