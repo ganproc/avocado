@@ -1,3 +1,6 @@
+import { useSelectedDay } from "../app/DayContext";
+import { Notice } from "../ui";
+import { PlanRouteDialog } from "../features/actions/PlanRouteDialog";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useRoutes } from "../api/queries";
@@ -48,6 +51,9 @@ const masterValue = (row: RouteRun, key: MasterKey): string | number => {
 
 export function RoutesPage() {
   const { t } = useTranslation();
+  const [planOpen, setPlanOpen] = useState(false);
+  const [planned, setPlanned] = useState<{ code: string; stops: number } | null>(null);
+  const { isToday } = useSelectedDay();
   const { exportSheet, ready: sheetReady } = useDaySheet();
   const routes = useRoutes();
   const [query, setQuery] = useState("");
@@ -205,10 +211,17 @@ export function RoutesPage() {
             <Button onClick={exportSheet} disabled={!sheetReady}>
               {t("routes.print")}
             </Button>
-            <Button variant="primary">{t("routes.plan")}</Button>
+            <Button variant="primary" disabled={!isToday} onClick={() => setPlanOpen(true)}>
+              {t("routes.plan")}
+            </Button>
           </>
         }
       />
+      {planned ? (
+        <Notice dismissLabel={t("common.dismiss")} onDismiss={() => setPlanned(null)}>
+          {t("routes.planDone", { code: isolate(planned?.code ?? ""), stops: isolate(String(planned?.stops ?? 0)) })}
+        </Notice>
+      ) : null}
 
       <Panel
         title={t("routes.panel")}
@@ -315,6 +328,9 @@ export function RoutesPage() {
           <SkeletonRows rows={5} />
         )}
       </Panel>
+      {planOpen ? (
+        <PlanRouteDialog onClose={() => setPlanOpen(false)} onPlanned={(code, stops) => setPlanned({ code, stops })} />
+      ) : null}
     </>
   );
 }

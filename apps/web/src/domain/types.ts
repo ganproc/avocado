@@ -1,4 +1,4 @@
-export type RouteState = "on-route" | "loading" | "closed" | "delayed";
+export type RouteState = "on-route" | "loading" | "closed" | "delayed" | "planned";
 export type StopStatus = "done" | "planned" | "missed";
 export type OrderStatus = "confirmed" | "delivered" | "held" | "draft";
 export type StockState = "healthy" | "watch" | "short";

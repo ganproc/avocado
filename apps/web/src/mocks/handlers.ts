@@ -26,6 +26,7 @@ let cashIn = 0;
 let outletSequence = 900;
 let paymentSequence = 0;
 let receiptSequence = 0;
+let countLog: Array<{ reason: string; counts: number; at: string }> = [];
 let visitSequence = 0;
 
 const stops = routes.flatMap((route) => route.stops.map((stop) => ({ route, stop })));
@@ -64,6 +65,8 @@ function liveBundle() {
       orders: ordersToday,
       ordersTrend: withToday(summary.ordersTrend, ordersToday),
       visitsDone,
+      // The plan is whatever the board holds: a route added today adds its stops.
+      visitsPlanned: board.reduce((total, route) => total + route.plannedVisits, 0),
       visitsTrend: withToday(summary.visitsTrend, visitsDone),
     },
     routes: board,
@@ -231,6 +234,82 @@ export const handlers = [
     };
     outletRows = [outlet, ...outletRows];
     return HttpResponse.json(outlet, { status: 201 });
+  }),
+  http.post("/api/routes/plan", async ({ request }) => {
+    await latency();
+    const body = (await request.json()) as Record<string, unknown>;
+    const area = String(body.area ?? "").trim();
+    const names = Array.isArray(body.outlets) ? (body.outlets as unknown[]).map((name) => String(name)) : [];
+
+    if (!area) return HttpResponse.json({ message: "A plan needs an area" }, { status: 400 });
+    if (names.length === 0) return HttpResponse.json({ message: "A plan needs at least one stop" }, { status: 400 });
+
+    const onPlan = new Set(board.flatMap((route) => route.stops.map((stop) => stop.outlet)));
+    const picked = names.filter((name) => !onPlan.has(name));
+    if (picked.length !== names.length) {
+      return HttpResponse.json({ message: "One of those outlets is already on a route today" }, { status: 409 });
+    }
+    const known = picked.filter((name) => outletRows.some((row) => row.name === name));
+    if (known.length !== picked.length) return HttpResponse.json({ message: "Unknown outlet" }, { status: 404 });
+
+    const next = board.length + 1;
+    const code = `R-${String(next).padStart(2, "0")}`;
+    const stops = picked.map((name, index) => {
+      const outlet = outletRows.find((row) => row.name === name);
+      const minutes = 8 * 60 + index * 30;
+      const at = `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+      return {
+        id: `${code}-${String(index + 1).padStart(2, "0")}`,
+        outlet: name,
+        channel: outlet?.channel ?? "Supermarket",
+        at: `${TODAY}T${at}:00`,
+        minutes: 30,
+        status: "planned" as const,
+        orderValue: null,
+      };
+    });
+
+    const route = {
+      id: code,
+      code,
+      rep: "Unassigned",
+      van: "—",
+      state: "planned" as const,
+      plannedVisits: stops.length,
+      completedVisits: 0,
+      missedVisits: 0,
+      valueToday: 0,
+      stops,
+    };
+    board = [...board, route];
+    return HttpResponse.json(route, { status: 201 });
+  }),
+  http.post("/api/stock/count", async ({ request }) => {
+    await latency();
+    const body = (await request.json()) as Record<string, unknown>;
+    const reason = String(body.reason ?? "").trim();
+    const counts = Array.isArray(body.counts) ? body.counts : [];
+
+    if (!reason) return HttpResponse.json({ message: "A count needs a reason" }, { status: 400 });
+    if (counts.length === 0) return HttpResponse.json({ message: "A count needs at least one SKU" }, { status: 400 });
+
+    const next = [...shelf];
+    for (const raw of counts) {
+      const entry = raw as Record<string, unknown>;
+      const sku = String(entry.sku ?? "");
+      const counted = Number(entry.counted);
+      const row = next.find((item) => item.sku === sku);
+      if (!row) return HttpResponse.json({ message: "Unknown SKU" }, { status: 404 });
+      if (!Number.isInteger(counted) || counted < 0) {
+        return HttpResponse.json({ message: "A count cannot be negative" }, { status: 400 });
+      }
+      const coverDays = Math.round((counted / Math.max(1, row.dailyRate)) * 10) / 10;
+      const state = coverDays < 4 ? ("short" as const) : coverDays < 7 ? ("watch" as const) : ("healthy" as const);
+      next[next.indexOf(row)] = { ...row, onHand: counted, coverDays, state };
+    }
+    shelf = next;
+    countLog = [{ reason, counts: counts.length, at: wallClock(new Date()) }, ...countLog];
+    return HttpResponse.json({ adjusted: counts.length, reason }, { status: 201 });
   }),
   http.post("/api/outlets/import", async ({ request }) => {
     await latency();

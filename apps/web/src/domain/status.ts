@@ -12,6 +12,7 @@ export const routeStatus: Record<RouteState, StatusFace> = {
   loading: { tone: "watch", labelKey: "status.route.loading" },
   delayed: { tone: "crit", labelKey: "status.route.delayed" },
   closed: { tone: "muted", labelKey: "status.route.closed" },
+  planned: { tone: "muted", labelKey: "status.route.planned" },
 };
 
 export const orderStatus: Record<OrderStatus, StatusFace> = {

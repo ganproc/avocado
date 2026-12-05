@@ -15,6 +15,7 @@ const dotClass: Record<RouteState, string | undefined> = {
   delayed: s.dotDelayed,
   loading: s.dotLoading,
   closed: s.dotClosed,
+  planned: s.dotClosed,
 };
 
 const depots = [

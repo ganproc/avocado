@@ -158,6 +158,29 @@ export function useRecordPayment() {
   });
 }
 
+export function usePlanRoute() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { area: string; outlets: string[] }) => postJson<RouteRun>("/api/routes/plan", input),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ["routes"] });
+      void client.invalidateQueries({ queryKey: ["day"] });
+    },
+  });
+}
+
+export function useStockCount() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { reason: string; counts: Array<{ sku: string; counted: number }> }) =>
+      postJson<{ adjusted: number; reason: string }>("/api/stock/count", input),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ["stock"] });
+      void client.invalidateQueries({ queryKey: ["exceptions"] });
+    },
+  });
+}
+
 export interface ReceiptInput {
   sku: string;
   quantity: number;

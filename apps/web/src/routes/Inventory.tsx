@@ -1,3 +1,4 @@
+import { StockCountDialog } from "../features/actions/StockCountDialog";
 import { useSelectedDay } from "../app/DayContext";
 import { Notice } from "../ui";
 import { BookReceiptDialog } from "../features/actions/BookReceiptDialog";
@@ -46,6 +47,8 @@ const sortValue = (row: StockRow, key: SortKey): string | number => {
 
 export function Inventory() {
   const { t } = useTranslation();
+  const [countOpen, setCountOpen] = useState(false);
+  const [counted, setCounted] = useState<number | null>(null);
   const { isToday } = useSelectedDay();
   const [receiptOpen, setReceiptOpen] = useState(false);
   const [booked, setBooked] = useState<string | null>(null);
@@ -192,10 +195,17 @@ export function Inventory() {
             <Button disabled={!isToday} onClick={() => setReceiptOpen(true)}>
               {t("inventory.receipt")}
             </Button>
-            <Button variant="primary">{t("inventory.count")}</Button>
+            <Button variant="primary" disabled={!isToday} onClick={() => setCountOpen(true)}>
+              {t("inventory.count")}
+            </Button>
           </>
         }
       />
+      {counted ? (
+        <Notice dismissLabel={t("common.dismiss")} onDismiss={() => setCounted(null)}>
+          {t("inventory.countDone", { count: isolate(String(counted ?? 0)) })}
+        </Notice>
+      ) : null}
 
       {booked ? (
         <Notice dismissLabel={t("common.dismiss")} onDismiss={() => setBooked(null)}>
@@ -279,6 +289,9 @@ export function Inventory() {
           onClose={() => setReceiptOpen(false)}
           onBooked={(sku) => setBooked(sku)}
         />
+      ) : null}
+      {countOpen ? (
+        <StockCountDialog onClose={() => setCountOpen(false)} onCounted={(count) => setCounted(count)} />
       ) : null}
     </>
   );

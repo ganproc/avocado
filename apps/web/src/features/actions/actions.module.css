@@ -81,3 +81,63 @@
   font-size: var(--fs-13);
   color: var(--clay);
 }
+
+.seq {
+  margin: 0;
+  padding-inline-start: 18px;
+  font-size: var(--fs-13);
+  color: var(--ink-2);
+}
+
+.mono {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+}
+
+.counts {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.countHead,
+.countRow {
+  display: grid;
+  grid-template-columns: 1fr 64px 84px 64px;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--fs-13);
+}
+
+.countHead {
+  color: var(--ink-3);
+  font-size: var(--fs-11);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.countRow {
+  padding-block: 3px;
+  border-block-start: 1px solid var(--line);
+}
+
+.countName {
+  color: var(--ink);
+}
+
+.countInput {
+  font: inherit;
+  font-size: var(--fs-13);
+  font-variant-numeric: tabular-nums;
+  inline-size: 100%;
+  padding: 4px 6px;
+  background: var(--bone);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--ink);
+}
+
+.variance {
+  font-variant-numeric: tabular-nums;
+  color: var(--clay);
+}
