@@ -1,0 +1,139 @@
+.outlet {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.late {
+  color: var(--clay);
+  font-weight: 500;
+}
+
+.use {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.share {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+  min-inline-size: 38px;
+}
+
+.over {
+  color: var(--clay);
+  font-weight: 500;
+}
+
+.bar {
+  inline-size: 56px;
+  block-size: 4px;
+  border-radius: 3px;
+  background: var(--sage-200);
+  overflow: hidden;
+}
+
+.fill {
+  display: block;
+  block-size: 100%;
+  background: var(--pine-500);
+}
+
+.fillOver {
+  background: var(--clay);
+}
+
+.none {
+  color: var(--ink-3);
+}
+
+.panel {
+  margin-block-start: var(--s4);
+}
+
+/* Card mode has no header row, so the overdue count names itself. */
+.cellLabel {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .ledger .colLimit,
+  .ledger .colUse {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .ledger table,
+  .ledger thead,
+  .ledger tbody {
+    display: block;
+    inline-size: 100%;
+  }
+
+  .ledger thead {
+    display: none;
+  }
+
+  .ledger tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "outlet hold"
+      "balance bucket"
+      "overdue overdue";
+    gap: 2px var(--s2);
+    padding: 9px var(--s4);
+    border-block-end: 1px solid var(--sage-200);
+  }
+
+  .ledger tbody tr:last-child {
+    border-block-end: none;
+  }
+
+  .ledger td {
+    display: block;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+  }
+
+  .ledger .colOutlet {
+    grid-area: outlet;
+  }
+
+  .ledger .colHold {
+    grid-area: hold;
+    justify-self: end;
+  }
+
+  .ledger .colBalance {
+    grid-area: balance;
+    font-size: var(--fs-12);
+  }
+
+  .ledger .colBucket {
+    grid-area: bucket;
+    justify-self: end;
+  }
+
+  .ledger .colOverdue {
+    grid-area: overdue;
+    text-align: start;
+    font-size: var(--fs-12);
+    color: var(--ink-3);
+  }
+
+  .ledger .colLimit,
+  .ledger .colUse {
+    display: none;
+  }
+
+  .ledger .cellLabel {
+    display: inline;
+  }
+
+  .ledger .cellLabel::after {
+    content: " ";
+  }
+}
