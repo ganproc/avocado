@@ -1,0 +1,67 @@
+.field {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.select {
+  inline-size: 100%;
+  appearance: none;
+  cursor: pointer;
+  font: inherit;
+  transition: background 120ms var(--ease), border-color 120ms var(--ease);
+}
+
+/* Arabic needs the extra pixel to stay legible at the chrome size. */
+:global([dir="rtl"]) .chrome .select {
+  font-size: var(--fs-14);
+}
+
+/* The list is drawn by the operating system, so it needs its own light colours. */
+.select option {
+  background: var(--bone);
+  color: var(--ink);
+}
+
+.chevron {
+  position: absolute;
+  inset-inline-end: 9px;
+  pointer-events: none;
+}
+
+.chrome .select {
+  height: 30px;
+  padding-inline: 10px 26px;
+  background: var(--pine-850);
+  border: 1px solid var(--pine-800);
+  border-radius: var(--radius);
+  color: #e8eee2;
+  font-size: var(--fs-13);
+}
+
+.chrome .select:hover {
+  background: var(--pine-800);
+  border-color: var(--pine-700);
+}
+
+.chrome .chevron {
+  color: var(--pine-300);
+}
+
+.surface .select {
+  height: 32px;
+  padding-inline: 10px 28px;
+  background: var(--bone);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  color: var(--ink);
+  font-size: var(--fs-13);
+}
+
+.surface .select:hover {
+  border-color: var(--ink-3);
+}
+
+.surface .chevron {
+  color: var(--ink-3);
+}

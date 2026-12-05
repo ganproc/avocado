@@ -16,6 +16,8 @@ export type { PillProps } from "./Pill/Pill";
 export { SearchField } from "./SearchField/SearchField";
 export type { SearchFieldProps } from "./SearchField/SearchField";
 export { SegmentedToggle } from "./SegmentedToggle/SegmentedToggle";
+export { Select } from "./Select/Select";
+export type { SelectOption, SelectProps } from "./Select/Select";
 export type { SegmentedOption, SegmentedToggleProps } from "./SegmentedToggle/SegmentedToggle";
 export { SkeletonBlock, SkeletonLine, SkeletonRows } from "./Skeleton/Skeleton";
 export type { SkeletonLineProps } from "./Skeleton/Skeleton";

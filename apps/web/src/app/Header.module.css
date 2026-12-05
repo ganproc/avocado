@@ -60,6 +60,11 @@
   flex: 1;
 }
 
+.locale {
+  flex: none;
+  min-width: 112px;
+}
+
 .user {
   display: flex;
   align-items: center;
@@ -98,6 +103,20 @@
   }
 
   .search {
+    display: none;
+  }
+
+  .locale {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .brand {
+    flex: none;
+  }
+
+  .day small {
     display: none;
   }
 }

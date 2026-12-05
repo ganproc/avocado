@@ -2,13 +2,19 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDay } from "../api/queries";
 import { shortDate } from "../domain/format";
-import { Button, SearchField, cx } from "../ui";
+import { LOCALES, useLocale, type Locale } from "../i18n";
+import { Button, SearchField, Select, cx } from "../ui";
 import { IconChevron } from "../ui/Icons";
-import { LocaleSwitch } from "./LocaleSwitch";
 import s from "./Header.module.css";
+
+const localeNames: Record<Locale, string> = {
+  en: "English",
+  ar: "العربية",
+};
 
 export function Header({ className }: { className?: string }) {
   const { t } = useTranslation();
+  const { locale, setLocale } = useLocale();
   const day = useDay();
   const [query, setQuery] = useState("");
   const date = day.data?.date ?? "2026-12-05";
@@ -36,7 +42,14 @@ export function Header({ className }: { className?: string }) {
 
       <span className={s.spacer} />
 
-      <LocaleSwitch />
+      <Select
+        label={t("header.language")}
+        variant="chrome"
+        className={s.locale}
+        value={locale}
+        onChange={setLocale}
+        options={LOCALES.map((value) => ({ value, label: localeNames[value] }))}
+      />
 
       <div className={s.user}>
         <span className={s.avatar}>HF</span>
