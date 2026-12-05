@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { Stop } from "../domain/types";
 import { hourFraction } from "../domain/format";
 import { cx } from "../ui/cx";
@@ -13,10 +14,10 @@ interface HourStripProps {
   className?: string;
 }
 
-const statusWord: Record<Stop["status"], string> = {
-  done: "visited",
-  planned: "planned",
-  missed: "missed",
+const statusKey: Record<Stop["status"], string> = {
+  done: "hourStrip.visited",
+  planned: "hourStrip.planned",
+  missed: "hourStrip.missed",
 };
 
 const tickClass: Record<Stop["status"], string> = {
@@ -27,6 +28,7 @@ const tickClass: Record<Stop["status"], string> = {
 
 /** The working day from depot open to close, with each stop placed on it. */
 export function HourStrip({ stops, startHour, endHour, now, compact = false, label, className }: HourStripProps) {
+  const { t } = useTranslation();
   const span = endHour - startHour;
   const position = (hour: number) => ((hour - startHour) / span) * 100;
   const nowLeft = position(now);
@@ -42,12 +44,12 @@ export function HourStrip({ stops, startHour, endHour, now, compact = false, lab
             key={stop.id}
             className={cx(s.tick, tickClass[stop.status])}
             style={{ left: `${left}%`, width: `${width}%` }}
-            title={`${stop.at.slice(11, 16)} ${stop.outlet} — ${statusWord[stop.status]}`}
+            title={t("hourStrip.stop", { time: stop.at.slice(11, 16), outlet: stop.outlet, status: t(statusKey[stop.status]) })}
           />
         );
       })}
       {nowLeft > 0 && nowLeft < 100 ? (
-        <div className={s.now} style={{ left: `${nowLeft}%` }} title={`Now, ${formatNow(now)}`} />
+        <div className={s.now} style={{ left: `${nowLeft}%` }} title={t("hourStrip.now", { time: formatNow(now) })} />
       ) : null}
     </div>
   );

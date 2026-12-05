@@ -1,7 +1,8 @@
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useDay, useExceptions, useOrders, useReceivables, useRoutes, useStock } from "../api/queries";
 import type { AgingBucket, Order, Receivable, RouteRun, StockRow, StockState } from "../domain/types";
-import { clock, money, moneyCompact, number, percent } from "../domain/format";
+import { clock, longDate, money, moneyCompact, number, percent } from "../domain/format";
 import { orderStatus, routeStatus } from "../domain/status";
 import { ColumnChart } from "../charts/ColumnChart";
 import { HourStrip } from "../charts/HourStrip";
@@ -27,11 +28,18 @@ import {
 } from "../ui";
 import s from "./Dashboard.module.css";
 
-const bucketMeta: Record<AgingBucket, { label: string; swatch: string }> = {
-  current: { label: "Current", swatch: s.agingCurrent },
-  d1_15: { label: "1–15 days", swatch: s.agingD1 },
-  d16_30: { label: "16–30 days", swatch: s.agingD16 },
-  d30_plus: { label: "Over 30 days", swatch: s.agingD30 },
+const bucketSwatch: Record<AgingBucket, string> = {
+  current: s.agingCurrent,
+  d1_15: s.agingD1,
+  d16_30: s.agingD16,
+  d30_plus: s.agingD30,
+};
+
+const bucketKey: Record<AgingBucket, string> = {
+  current: "dashboard.aging.current",
+  d1_15: "dashboard.aging.d1_15",
+  d16_30: "dashboard.aging.d16_30",
+  d30_plus: "dashboard.aging.d30_plus",
 };
 
 const coverDaysTone: Record<StockState, string | undefined> = {
@@ -55,6 +63,7 @@ function growth(trend: number[]): number {
 }
 
 export function Dashboard() {
+  const { t } = useTranslation();
   const day = useDay();
   const routes = useRoutes();
   const exceptions = useExceptions();
@@ -73,36 +82,44 @@ export function Dashboard() {
   return (
     <>
       <PageHeader
-        title="Saturday, 5 December"
+        title={longDate(day.data?.date ?? "2026-12-05")}
         meta={
           <>
-            <strong>Cairo North depot</strong> · Q4 cycle, day {day.data?.cycleDay ?? 5} of{" "}
-            {day.data?.cycleLength ?? 26} · board live at {day.data?.nowLabel ?? "14:32"}
+            <strong>{t("dashboard.depot")}</strong> ·{" "}
+            {t("dashboard.cycleLine", {
+              day: day.data?.cycleDay ?? 5,
+              length: day.data?.cycleLength ?? 26,
+            })}{" "}
+            · {t("dashboard.boardLive", { time: day.data?.nowLabel ?? "14:32" })}
           </>
         }
         actions={
           <>
-            <Button variant="quiet">Log a visit</Button>
-            <Button>Export day sheet</Button>
-            <Button variant="primary">New order</Button>
+            <Button variant="quiet">{t("dashboard.actions.logVisit")}</Button>
+            <Button>{t("dashboard.actions.exportDay")}</Button>
+            <Button variant="primary">{t("dashboard.actions.newOrder")}</Button>
           </>
         }
       />
 
-      <MetricLedger label="Today at a glance">
+      <MetricLedger label={t("dashboard.ledger.label")}>
         <MetricCell
-          label="Net sales today"
-          note={day.data ? percent(day.data.netSales / day.data.netSalesTarget) + " of target" : ""}
+          label={t("dashboard.ledger.netSales")}
+          note={
+            day.data
+              ? t("common.ofTarget", { value: percent(day.data.netSales / day.data.netSalesTarget) })
+              : ""
+          }
           value={day.data ? number(day.data.netSales) : "—"}
-          unit="EGP"
+          unit={t("common.egp")}
           foot={
             <>
-              {day.data ? <Delta value={growth(day.data.salesTrend)} /> : null} vs same time yesterday
+              {day.data ? <Delta value={growth(day.data.salesTrend)} /> : null} {t("common.vsYesterday")}
             </>
           }
           chart={
             day.data ? (
-              <ColumnChart values={day.data.salesTrend} label="Net sales for the last seven working days" />
+              <ColumnChart values={day.data.salesTrend} label={t("dashboard.ledger.netSales")} />
             ) : (
               <SkeletonLine width={76} height={30} />
             )
@@ -110,18 +127,22 @@ export function Dashboard() {
         />
 
         <MetricCell
-          label="Orders booked"
-          note={day.data ? `avg ${money(Math.round(day.data.netSales / day.data.orders))}` : ""}
+          label={t("dashboard.ledger.ordersBooked")}
+          note={
+            day.data
+              ? t("common.avg", { value: money(Math.round(day.data.netSales / day.data.orders)) })
+              : ""
+          }
           value={day.data ? number(day.data.orders) : "—"}
-          unit="orders"
+          unit={t("common.ordersUnit")}
           foot={
             <>
-              {day.data ? <Delta value={growth(day.data.ordersTrend)} /> : null} vs same time yesterday
+              {day.data ? <Delta value={growth(day.data.ordersTrend)} /> : null} {t("common.vsYesterday")}
             </>
           }
           chart={
             day.data ? (
-              <ColumnChart values={day.data.ordersTrend} label="Orders booked for the last seven working days" />
+              <ColumnChart values={day.data.ordersTrend} label={t("dashboard.ledger.ordersBooked")} />
             ) : (
               <SkeletonLine width={76} height={30} />
             )
@@ -129,14 +150,18 @@ export function Dashboard() {
         />
 
         <MetricCell
-          label="Visits completed"
-          note={day.data ? `${day.data.visitsDone} of ${day.data.visitsPlanned}` : ""}
+          label={t("dashboard.ledger.visitsCompleted")}
+          note={
+            day.data
+              ? t("dashboard.ledger.visitsNote", { done: day.data.visitsDone, planned: day.data.visitsPlanned })
+              : ""
+          }
           value={day.data ? percent(day.data.visitsDone / day.data.visitsPlanned) : "—"}
-          unit="coverage"
-          foot={<>{day.data ? `${day.data.repsOut} reps on route` : ""}</>}
+          unit={t("common.coverage")}
+          foot={<>{day.data ? t("dashboard.ledger.onRoute", { count: day.data.repsOut }) : ""}</>}
           chart={
             day.data ? (
-              <ColumnChart values={day.data.visitsTrend} label="Visits completed for the last seven working days" />
+              <ColumnChart values={day.data.visitsTrend} label={t("dashboard.ledger.visitsCompleted")} />
             ) : (
               <SkeletonLine width={76} height={30} />
             )
@@ -144,14 +169,22 @@ export function Dashboard() {
         />
 
         <MetricCell
-          label="Outstanding"
-          note={day.data ? `${moneyCompact(day.data.overdue30)} over 30d` : ""}
-          value={day.data ? moneyCompact(day.data.outstanding).replace("EGP ", "") : "—"}
-          unit="EGP"
-          foot={<>{day.data ? `${money(day.data.cashCollected)} collected` : ""}</>}
+          label={t("dashboard.ledger.outstanding")}
+          note={
+            day.data
+              ? t("dashboard.ledger.over30", { value: moneyCompact(day.data.overdue30) })
+              : ""
+          }
+          value={day.data ? moneyCompact(day.data.outstanding).replace(`${t("common.egp")} `, "") : "—"}
+          unit={t("common.egp")}
+          foot={
+            <>
+              {day.data ? t("dashboard.ledger.collected", { value: money(day.data.cashCollected) }) : ""}
+            </>
+          }
           chart={
             day.data ? (
-              <ColumnChart values={day.data.outstandingTrend} label="Outstanding balance for the last seven days" />
+              <ColumnChart values={day.data.outstandingTrend} label={t("dashboard.ledger.outstanding")} />
             ) : (
               <SkeletonLine width={76} height={30} />
             )
@@ -162,36 +195,54 @@ export function Dashboard() {
       <div className={s.dash}>
         <div className={s.stack}>
           <Panel
-            title="Field board"
-            note={<span>{`${startHour}:00 – ${endHour}:00 · ${routes.data?.length ?? 7} routes`}</span>}
+            title={t("dashboard.panels.fieldBoard")}
+            note={
+              <span>
+                {t("dashboard.panels.fieldBoardNote", {
+                  start: startHour,
+                  end: endHour,
+                  count: routes.data?.length ?? 7,
+                })}
+              </span>
+            }
           >
             <div className={s.scale}>
-              <span>Route and rep</span>
+              <span>{t("dashboard.board.routeAndRep")}</span>
               <div className={s.hours}>
                 {hours.map((hour) => (
                   <span key={hour}>{String(hour).padStart(2, "0")}:00</span>
                 ))}
               </div>
-              <span className={s.visits}>Visits</span>
+              <span className={s.visits}>{t("dashboard.board.visits")}</span>
             </div>
             {routes.data ? (
               routes.data.map((route) => (
                 <FieldRow key={route.id} route={route} startHour={startHour} endHour={endHour} now={now} />
               ))
             ) : routes.isError ? (
-              <ErrorNote onRetry={() => void routes.refetch()}>The day board could not be read.</ErrorNote>
+              <ErrorNote onRetry={() => void routes.refetch()}>{t("dashboard.error.dayBoard")}</ErrorNote>
             ) : (
               <SkeletonRows rows={7} />
             )}
           </Panel>
 
-          <Panel title="Order book" note={orders.data ? `${orders.data.length} orders written today` : undefined}>
+          <Panel
+            title={t("dashboard.panels.orderBook")}
+            note={orders.data ? t("dashboard.panels.orderBookNote", { count: orders.data.length }) : undefined}
+          >
             {orders.data ? <OrderTable rows={orders.data} /> : <SkeletonRows rows={6} />}
           </Panel>
         </div>
 
         <div className={s.stack}>
-          <Panel title="Needs a decision" note={exceptions.data ? `${exceptions.data.length} open` : undefined}>
+          <Panel
+            title={t("dashboard.panels.needsDecision")}
+            note={
+              exceptions.data
+                ? t("dashboard.panels.needsDecisionNote", { count: exceptions.data.length })
+                : undefined
+            }
+          >
             {exceptions.data ? (
               <ul className={s.queue}>
                 {exceptions.data.map((item) => (
@@ -214,10 +265,14 @@ export function Dashboard() {
           </Panel>
 
           <Panel
-            title="Stock cover"
+            title={t("dashboard.panels.stockCover")}
             note={
               stock.data ? (
-                <Link to="/inventory">{`${stock.data.filter((row) => row.state !== "healthy").length} need a look`}</Link>
+                <Link to="/inventory">
+                  {t("dashboard.panels.stockCoverNote", {
+                    count: stock.data.filter((row) => row.state !== "healthy").length,
+                  })}
+                </Link>
               ) : undefined
             }
           >
@@ -235,7 +290,10 @@ export function Dashboard() {
             )}
           </Panel>
 
-          <Panel title="Collections" note={<Link to="/collections">Open ledger</Link>}>
+          <Panel
+            title={t("dashboard.panels.collections")}
+            note={<Link to="/collections">{t("dashboard.panels.openLedger")}</Link>}
+          >
             {receivables.data ? <Aging rows={receivables.data} /> : <SkeletonBlock height={104} />}
           </Panel>
         </div>
@@ -255,6 +313,7 @@ function FieldRow({
   endHour: number;
   now: number;
 }) {
+  const { t } = useTranslation();
   const face = routeStatus[route.state];
 
   return (
@@ -275,7 +334,13 @@ function FieldRow({
         endHour={endHour}
         now={now}
         className={s.strip}
-        label={`${route.rep}, ${route.code}. ${route.completedVisits} of ${route.plannedVisits} visits done, ${route.missedVisits} missed.`}
+        label={t("dashboard.board.stripLabel", {
+          rep: route.rep,
+          code: route.code,
+          done: route.completedVisits,
+          planned: route.plannedVisits,
+          missed: route.missedVisits,
+        })}
       />
       <div className={s.count}>
         <div>
@@ -283,7 +348,7 @@ function FieldRow({
           <span>/{route.plannedVisits}</span>
         </div>
         <div className={s.countSub}>
-          <Pill tone={face.tone}>{face.label}</Pill>
+          <Pill tone={face.tone}>{t(face.labelKey)}</Pill>
         </div>
       </div>
     </div>
@@ -291,20 +356,28 @@ function FieldRow({
 }
 
 function CoverRow({ row }: { row: StockRow }) {
+  const { t } = useTranslation();
   const width = Math.min(100, (row.coverDays / 21) * 100);
   return (
     <li className={s.coverRow}>
       <span className={s.coverName}>{row.name}</span>
-      <span className={cx(s.coverDays, coverDaysTone[row.state])}>{row.coverDays.toFixed(1)} days</span>
+      <span className={cx(s.coverDays, coverDaysTone[row.state])}>
+        {t("common.days", { value: row.coverDays.toFixed(1) })}
+      </span>
       <span className={s.coverTrack}>
         <span className={cx(s.coverFill, coverFillTone[row.state])} style={{ width: `${width}%` }} />
-        <span className={s.coverThreshold} style={{ left: `${(5 / 21) * 100}%` }} title="Five-day floor" />
+        <span
+          className={s.coverThreshold}
+          style={{ insetInlineStart: `${(5 / 21) * 100}%` }}
+          title={t("dashboard.cover.fiveDayFloor")}
+        />
       </span>
     </li>
   );
 }
 
 function Aging({ rows }: { rows: Receivable[] }) {
+  const { t } = useTranslation();
   const totals = rows.reduce<Record<AgingBucket, number>>(
     (acc, row) => {
       acc[row.bucket] += row.balance;
@@ -317,14 +390,14 @@ function Aging({ rows }: { rows: Receivable[] }) {
 
   return (
     <div className={s.aging}>
-      <div className={s.agingBar} role="img" aria-label="Receivables by age">
+      <div className={s.agingBar} role="img" aria-label={t("dashboard.aging.byAge")}>
         {order.map((bucket) =>
           totals[bucket] ? (
             <span
               key={bucket}
-              className={cx(s.agingSeg, bucketMeta[bucket].swatch)}
+              className={cx(s.agingSeg, bucketSwatch[bucket])}
               style={{ width: `${(totals[bucket] / total) * 100}%` }}
-              title={`${bucketMeta[bucket].label}: ${money(totals[bucket])}`}
+              title={`${t(bucketKey[bucket])}: ${money(totals[bucket])}`}
             />
           ) : null,
         )}
@@ -333,15 +406,15 @@ function Aging({ rows }: { rows: Receivable[] }) {
         {order.map((bucket) => (
           <div key={bucket} className={s.agingLegendRow}>
             <span className={s.agingKey}>
-              <span className={cx(s.agingSwatch, bucketMeta[bucket].swatch)} aria-hidden="true" />
-              {bucketMeta[bucket].label}
+              <span className={cx(s.agingSwatch, bucketSwatch[bucket])} aria-hidden="true" />
+              {t(bucketKey[bucket])}
             </span>
             <span className={s.agingAmount}>{moneyCompact(totals[bucket])}</span>
           </div>
         ))}
       </div>
       <div className={s.agingTotal}>
-        <span>Open receivable</span>
+        <span>{t("dashboard.aging.openReceivable")}</span>
         <strong>{money(total)}</strong>
       </div>
     </div>
@@ -349,22 +422,23 @@ function Aging({ rows }: { rows: Receivable[] }) {
 }
 
 function OrderTable({ rows }: { rows: Order[] }) {
+  const { t } = useTranslation();
   return (
     <Table className={s.ordersTable}>
       <THead>
         <TR>
-          <TH className={s.colTime}>Time</TH>
-          <TH className={s.colOrder}>Order</TH>
-          <TH className={s.colOutlet}>Outlet</TH>
-          <TH className={s.colRep}>Rep</TH>
-          <TH className={s.colRoute}>Route</TH>
+          <TH className={s.colTime}>{t("dashboard.table.time")}</TH>
+          <TH className={s.colOrder}>{t("dashboard.table.order")}</TH>
+          <TH className={s.colOutlet}>{t("dashboard.table.outlet")}</TH>
+          <TH className={s.colRep}>{t("dashboard.table.rep")}</TH>
+          <TH className={s.colRoute}>{t("dashboard.table.route")}</TH>
           <TH align="end" className={s.colLines}>
-            Lines
+            {t("dashboard.table.lines")}
           </TH>
           <TH align="end" className={s.colValue}>
-            Value
+            {t("dashboard.table.value")}
           </TH>
-          <TH className={s.colStatus}>Status</TH>
+          <TH className={s.colStatus}>{t("dashboard.table.status")}</TH>
         </TR>
       </THead>
       <TBody>
@@ -392,7 +466,7 @@ function OrderTable({ rows }: { rows: Order[] }) {
                 {money(order.value)}
               </TD>
               <TD className={s.colStatus}>
-                <Pill tone={face.tone}>{face.label}</Pill>
+                <Pill tone={face.tone}>{t(face.labelKey)}</Pill>
               </TD>
             </TR>
           );

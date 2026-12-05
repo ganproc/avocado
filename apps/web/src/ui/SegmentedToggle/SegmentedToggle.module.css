@@ -35,3 +35,8 @@
   color: var(--pine-300);
   font-variant-numeric: tabular-nums;
 }
+
+/* Arabic sits smaller at this size, so the count steps up one notch. */
+:global([dir="rtl"]) .meta {
+  font-size: var(--fs-12);
+}

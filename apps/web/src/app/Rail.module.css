@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   background: var(--pine-900);
-  border-right: 1px solid var(--pine-850);
+  border-inline-end: 1px solid var(--pine-850);
   color: #d5dfd3;
   overflow-y: auto;
 }
@@ -27,6 +27,14 @@
   margin-bottom: var(--s2);
   font-size: var(--fs-11);
   color: var(--pine-300);
+}
+
+/* Arabic sits smaller at these sizes, so the rail's micro text steps up one notch. */
+:global([dir="rtl"]) .label,
+:global([dir="rtl"]) .meta,
+:global([dir="rtl"]) .foot,
+:global([dir="rtl"]) .railFoot {
+  font-size: var(--fs-12);
 }
 
 .routes {
@@ -97,7 +105,7 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  margin-right: 6px;
+  margin-inline-end: 6px;
   vertical-align: middle;
   background: var(--pine-300);
 }
@@ -144,13 +152,13 @@
     align-items: stretch;
     overflow-x: auto;
     overflow-y: hidden;
-    border-right: none;
+    border-inline-end: none;
     border-bottom: 1px solid var(--pine-850);
   }
 
   .block {
     border-bottom: none;
-    border-right: 1px solid var(--pine-850);
+    border-inline-end: 1px solid var(--pine-850);
     padding: var(--s2) var(--s3);
   }
 

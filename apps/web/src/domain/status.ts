@@ -1,28 +1,28 @@
 import type { Tone } from "../ui/tone";
 import type { OrderStatus, RouteState, StockState } from "./types";
 
-/** How a domain status reads on screen. The only place a state is allowed to pick a colour. */
+/** How a domain status reads on screen: one colour, one translation key. */
 export interface StatusFace {
   tone: Tone;
-  label: string;
+  labelKey: string;
 }
 
 export const routeStatus: Record<RouteState, StatusFace> = {
-  "on-route": { tone: "active", label: "On route" },
-  loading: { tone: "watch", label: "Loading" },
-  delayed: { tone: "crit", label: "Delayed" },
-  closed: { tone: "muted", label: "Closed" },
+  "on-route": { tone: "active", labelKey: "status.route.on-route" },
+  loading: { tone: "watch", labelKey: "status.route.loading" },
+  delayed: { tone: "crit", labelKey: "status.route.delayed" },
+  closed: { tone: "muted", labelKey: "status.route.closed" },
 };
 
 export const orderStatus: Record<OrderStatus, StatusFace> = {
-  delivered: { tone: "ok", label: "Delivered" },
-  confirmed: { tone: "active", label: "Confirmed" },
-  held: { tone: "crit", label: "Held" },
-  draft: { tone: "muted", label: "Draft" },
+  delivered: { tone: "ok", labelKey: "status.order.delivered" },
+  confirmed: { tone: "active", labelKey: "status.order.confirmed" },
+  held: { tone: "crit", labelKey: "status.order.held" },
+  draft: { tone: "muted", labelKey: "status.order.draft" },
 };
 
 export const stockState: Record<StockState, StatusFace> = {
-  healthy: { tone: "ok", label: "Healthy" },
-  watch: { tone: "watch", label: "Watch" },
-  short: { tone: "crit", label: "Short" },
+  healthy: { tone: "ok", labelKey: "status.stock.healthy" },
+  watch: { tone: "watch", labelKey: "status.stock.watch" },
+  short: { tone: "crit", labelKey: "status.stock.short" },
 };

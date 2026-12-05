@@ -1,28 +1,28 @@
+import { useTranslation } from "react-i18next";
 import { useDay } from "../api/queries";
 import { Button, EmptyState, PageHeader, Panel } from "../ui";
 
 export function Orders() {
+  const { t } = useTranslation();
   const day = useDay();
 
   return (
     <>
       <PageHeader
-        title="Order book"
-        meta="Every order written against a route today, with the credit decision that let it through."
-        actions={<Button variant="primary">New order</Button>}
+        title={t("orders.title")}
+        meta={t("orders.meta")}
+        actions={<Button variant="primary">{t("dashboard.actions.newOrder")}</Button>}
       />
 
-      <Panel title="Today's orders" note={day.data ? `${day.data.orders} written` : undefined}>
+      <Panel
+        title={t("orders.panel")}
+        note={day.data ? t("orders.panelNote", { count: day.data.orders }) : undefined}
+      >
         <EmptyState
-          title="The order book screen is not wired yet"
-          items={[
-            "Filter by route, rep, channel and status, with the day's totals kept in view.",
-            "Open an order to its lines, pricing and the credit check that released or held it.",
-            "Held orders queue for the credit desk with the reason recorded on the order.",
-          ]}
+          title={t("orders.emptyTitle")}
+          items={t("orders.items", { returnObjects: true }) as string[]}
         >
-          The feed behind this screen already exists: the dashboard reads the same order records, so the twelve written
-          today, their values and their status are real. What is missing is the working view over them.
+          {t("orders.emptyBody")}
         </EmptyState>
       </Panel>
     </>

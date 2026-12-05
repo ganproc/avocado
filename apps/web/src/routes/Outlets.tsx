@@ -1,30 +1,28 @@
+import { useTranslation } from "react-i18next";
 import { Button, EmptyState, PageHeader, Panel } from "../ui";
 
 export function Outlets() {
+  const { t } = useTranslation();
+
   return (
     <>
       <PageHeader
-        title="Outlet master"
-        meta="The 312 outlets on the Cairo North book: channel, credit terms, visit frequency and the rep who owns them."
+        title={t("outlets.title")}
+        meta={t("outlets.meta")}
         actions={
           <>
-            <Button>Import outlets</Button>
-            <Button variant="primary">Add outlet</Button>
+            <Button>{t("outlets.import")}</Button>
+            <Button variant="primary">{t("outlets.add")}</Button>
           </>
         }
       />
 
-      <Panel title="Outlets">
+      <Panel title={t("outlets.panel")}>
         <EmptyState
-          title="No outlet records are loaded yet"
-          items={[
-            "Each outlet carries a channel, a credit limit and terms, a visit frequency and a route day.",
-            "A new outlet stays provisional until its first delivered order and its trade licence are on file.",
-            "The master is what every route plan and every credit decision reads.",
-          ]}
+          title={t("outlets.emptyTitle")}
+          items={t("outlets.items", { returnObjects: true }) as string[]}
         >
-          This is the first screen to build once the outlet table lands in the workspace API. Until then the dashboard
-          works from route stops, which carry the outlet name and channel only.
+          {t("outlets.emptyBody")}
         </EmptyState>
       </Panel>
     </>

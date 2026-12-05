@@ -1,37 +1,41 @@
+import { useTranslation } from "react-i18next";
 import { useDay } from "../api/queries";
 import { money } from "../domain/format";
 import { Button, EmptyState, PageHeader, Panel } from "../ui";
 
 export function Collections() {
+  const { t } = useTranslation();
   const day = useDay();
 
   return (
     <>
       <PageHeader
-        title="Receivables"
-        meta="Aging by outlet, credit holds, promises to pay and the cash applied against each invoice."
+        title={t("collections.title")}
+        meta={t("collections.meta")}
         actions={
           <>
-            <Button>Record a payment</Button>
-            <Button variant="primary">Issue a statement</Button>
+            <Button>{t("collections.payment")}</Button>
+            <Button variant="primary">{t("collections.statement")}</Button>
           </>
         }
       />
 
       <Panel
-        title="Open ledger"
-        note={day.data ? `${money(day.data.outstanding)} open · ${money(day.data.overdue30)} over 30 days` : undefined}
+        title={t("collections.panel")}
+        note={
+          day.data
+            ? t("collections.panelNote", {
+                open: money(day.data.outstanding),
+                overdue: money(day.data.overdue30),
+              })
+            : undefined
+        }
       >
         <EmptyState
-          title="The collections ledger is not built yet"
-          items={[
-            "Every outlet with a balance, aged into current, 1–15, 16–30 and over 30 days.",
-            "A hold that stops an order at the point it is written, with the reason attached to it.",
-            "Cash application: which invoice a payment settles, and what stays open.",
-          ]}
+          title={t("collections.emptyTitle")}
+          items={t("collections.items", { returnObjects: true }) as string[]}
         >
-          The dashboard already reads the aging totals and the two accounts on hold, from the same receivable records
-          this screen will work through.
+          {t("collections.emptyBody")}
         </EmptyState>
       </Panel>
     </>

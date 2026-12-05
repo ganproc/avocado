@@ -12,7 +12,7 @@ body {
   margin: 0;
   background: var(--sage-100);
   color: var(--ink);
-  font-family: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  font-family: "Archivo", "Noto Sans Arabic", "Helvetica Neue", Arial, sans-serif;
   font-size: var(--fs-14);
   line-height: 1.45;
   font-feature-settings: "cv05" 1;

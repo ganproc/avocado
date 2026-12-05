@@ -1,9 +1,10 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { NavLink } from "react-router-dom";
 import { useDay, useReceivables, useRoutes, useStock } from "../api/queries";
-import type { RouteState } from "../domain/types";
 import { moneyCompact } from "../domain/format";
 import { routeStatus } from "../domain/status";
+import type { RouteState } from "../domain/types";
 import { HourStrip } from "../charts/HourStrip";
 import { SkeletonLine, SegmentedToggle, cx } from "../ui";
 import { IconBoard, IconCash, IconOrders, IconOutlets, IconRoutes, IconStock } from "../ui/Icons";
@@ -22,6 +23,7 @@ const depots = [
 ];
 
 export function Rail({ className }: { className?: string }) {
+  const { t } = useTranslation();
   const [depot, setDepot] = useState(depots[0].value);
   const day = useDay();
   const routes = useRoutes();
@@ -40,14 +42,14 @@ export function Rail({ className }: { className?: string }) {
   const endHour = day.data?.dayEndHour ?? 19;
 
   const nav = [
-    { to: "/", label: "Dashboard", icon: <IconBoard />, count: null as string | null, end: true },
-    { to: "/orders", label: "Orders", icon: <IconOrders />, count: day.data ? String(day.data.orders) : null, end: false },
-    { to: "/outlets", label: "Outlets", icon: <IconOutlets />, count: "312", end: false },
-    { to: "/routes", label: "Routes", icon: <IconRoutes />, count: routes.data ? String(routes.data.length) : null, end: false },
-    { to: "/inventory", label: "Inventory", icon: <IconStock />, count: shortSkus ? `${shortSkus} short` : null, end: false },
+    { to: "/", label: t("nav.dashboard"), icon: <IconBoard />, count: null as string | null, end: true },
+    { to: "/orders", label: t("nav.orders"), icon: <IconOrders />, count: day.data ? String(day.data.orders) : null, end: false },
+    { to: "/outlets", label: t("nav.outlets"), icon: <IconOutlets />, count: "312", end: false },
+    { to: "/routes", label: t("nav.routes"), icon: <IconRoutes />, count: routes.data ? String(routes.data.length) : null, end: false },
+    { to: "/inventory", label: t("nav.inventory"), icon: <IconStock />, count: shortSkus ? `${shortSkus} ${t("status.stock.short")}` : null, end: false },
     {
       to: "/collections",
-      label: "Collections",
+      label: t("nav.collections"),
       icon: <IconCash />,
       count: day.data ? moneyCompact(day.data.outstanding) : null,
       end: false,
@@ -55,26 +57,26 @@ export function Rail({ className }: { className?: string }) {
   ];
 
   return (
-    <aside className={cx(s.rail, className)} aria-label="Depot navigation">
+    <aside className={cx(s.rail, className)} aria-label={t("rail.navigation")}>
       <div className={cx(s.block, s.blockDepots)}>
         <div className={s.label}>
-          <span>Depot</span>
+          <span>{t("rail.depot")}</span>
         </div>
         <SegmentedToggle
-          label="Depot"
+          label={t("rail.depot")}
           value={depot}
           onChange={setDepot}
           options={depots.map((item) => ({
             value: item.value,
             label: item.label,
-            meta: `${item.routes} routes`,
+            meta: t("rail.routeCount", { count: item.routes }),
           }))}
         />
       </div>
 
-      <nav className={s.block} aria-label="Sections">
+      <nav className={s.block} aria-label={t("rail.workspace")}>
         <div className={s.label}>
-          <span>Workspace</span>
+          <span>{t("rail.workspace")}</span>
         </div>
         <ul className={s.routes}>
           {nav.map((item) => (
@@ -93,8 +95,8 @@ export function Rail({ className }: { className?: string }) {
 
       <div className={cx(s.block, s.blockGrow)}>
         <div className={s.label}>
-          <span>Routes today</span>
-          <span>{heldAccounts} on hold</span>
+          <span>{t("rail.routesToday")}</span>
+          <span>{t("rail.onHold", { count: heldAccounts })}</span>
         </div>
         <ul className={s.routes}>
           {routes.data?.map((route) => (
@@ -112,13 +114,17 @@ export function Rail({ className }: { className?: string }) {
                     endHour={endHour}
                     now={now}
                     compact
-                    label={`${route.rep}, ${route.code}: ${route.completedVisits} of ${route.plannedVisits} visits done, ${routeStatus[route.state].label.toLowerCase()}`}
+                    label={t("hourStrip.label", {
+                      rep: route.rep,
+                      code: route.code,
+                      done: route.completedVisits,
+                      planned: route.plannedVisits,
+                      state: t(routeStatus[route.state].labelKey),
+                    })}
                   />
                 </span>
                 <span className={s.foot}>
-                  <span>
-                    {route.completedVisits}/{route.plannedVisits} visits
-                  </span>
+                  <span>{t("rail.visits", { done: route.completedVisits, planned: route.plannedVisits })}</span>
                   <span>{route.valueToday ? moneyCompact(route.valueToday) : "—"}</span>
                 </span>
               </NavLink>
@@ -133,8 +139,10 @@ export function Rail({ className }: { className?: string }) {
       </div>
 
       <div className={s.railFoot}>
-        <span>{day.data ? `${day.data.repsOut} of ${day.data.repsTotal} reps out` : "…"}</span>
-        <span>{routes.data ? `${doneVisits}/${plannedVisits} visits` : "…"}</span>
+        <span>
+          {day.data ? t("rail.repsOut", { out: day.data.repsOut, total: day.data.repsTotal }) : "…"}
+        </span>
+        <span>{routes.data ? t("rail.visits", { done: doneVisits, planned: plannedVisits }) : "…"}</span>
       </div>
     </aside>
   );

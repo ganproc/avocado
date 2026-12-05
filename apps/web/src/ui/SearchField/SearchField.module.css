@@ -5,7 +5,7 @@
 
 .field svg {
   position: absolute;
-  left: 9px;
+  inset-inline-start: 9px;
   top: 50%;
   transform: translateY(-50%);
   color: var(--pine-300);
@@ -14,7 +14,7 @@
 .input {
   width: 100%;
   height: 30px;
-  padding: 0 10px 0 30px;
+  padding-inline: 30px 10px;
   background: var(--pine-950);
   border: 1px solid var(--pine-800);
   border-radius: var(--radius);

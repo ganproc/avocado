@@ -1,22 +1,29 @@
-const egp = new Intl.NumberFormat("en-EG", {
-  maximumFractionDigits: 0,
-});
+let tag = "en-GB";
+let currencyLabel = "EGP";
+let whole = new Intl.NumberFormat(tag, { maximumFractionDigits: 0 });
+let compact = new Intl.NumberFormat(tag, { notation: "compact", maximumFractionDigits: 1 });
 
-const compact = new Intl.NumberFormat("en-EG", {
-  notation: "compact",
-  maximumFractionDigits: 1,
-});
+/**
+ * Figures keep Latin digits in both locales: the tables are built on tabular
+ * figures and mixed digit systems break column alignment. Words localise.
+ */
+export function setFormatLocale(locale: "en" | "ar") {
+  tag = locale === "ar" ? "ar-EG-u-nu-latn" : "en-GB";
+  currencyLabel = locale === "ar" ? "ج.م" : "EGP";
+  whole = new Intl.NumberFormat(tag, { maximumFractionDigits: 0 });
+  compact = new Intl.NumberFormat(tag, { notation: "compact", maximumFractionDigits: 1 });
+}
 
 export function money(value: number): string {
-  return `EGP ${egp.format(value)}`;
+  return `${currencyLabel} ${whole.format(value)}`;
 }
 
 export function moneyCompact(value: number): string {
-  return `EGP ${compact.format(value)}`;
+  return `${currencyLabel} ${compact.format(value)}`;
 }
 
 export function number(value: number): string {
-  return egp.format(value);
+  return whole.format(value);
 }
 
 export function percent(value: number): string {
@@ -41,4 +48,21 @@ export function hourFraction(iso: string): number {
 
 export function plural(count: number, one: string, many: string): string {
   return count === 1 ? one : many;
+}
+
+const dayFormatter = () => new Intl.DateTimeFormat(tag, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+const shortFormatter = () => new Intl.DateTimeFormat(tag, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+
+function utc(iso: string): Date {
+  return new Date(`${iso.slice(0, 10)}T00:00:00Z`);
+}
+
+/** "Saturday, 5 December" / "السبت، 5 ديسمبر" */
+export function longDate(iso: string): string {
+  return dayFormatter().format(utc(iso));
+}
+
+/** "Sat 5 Dec" */
+export function shortDate(iso: string): string {
+  return shortFormatter().format(utc(iso));
 }

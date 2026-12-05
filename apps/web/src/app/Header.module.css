@@ -2,7 +2,7 @@
   display: flex;
   align-items: center;
   gap: var(--s4);
-  padding: 0 var(--s4) 0 var(--s5);
+  padding-inline: var(--s5) var(--s4);
   background: var(--pine-900);
   color: #e8eee2;
   border-bottom: 1px solid var(--pine-850);
@@ -53,7 +53,7 @@
 .search {
   flex: 1;
   max-width: 380px;
-  margin-left: var(--s2);
+  margin-inline-start: var(--s2);
 }
 
 .spacer {

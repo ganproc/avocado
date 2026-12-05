@@ -1,0 +1,31 @@
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  background: var(--pine-850);
+  border: 1px solid var(--pine-800);
+  border-radius: var(--radius);
+}
+
+.chip {
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 2px;
+  background: var(--pine-850);
+  color: #d5dfd3;
+  font-size: var(--fs-11);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transition: background 120ms var(--ease), color 120ms var(--ease);
+}
+
+.chip:hover {
+  background: var(--pine-800);
+  color: #eef2e6;
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--pine-700);
+  color: #f2f5ea;
+}

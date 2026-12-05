@@ -1,18 +1,21 @@
+import { useTranslation } from "react-i18next";
 import { ButtonLink, EmptyState, Panel } from "../ui";
 import s from "./NotFound.module.css";
 
 export function NotFound() {
+  const { t } = useTranslation();
+
   return (
-    <Panel title="Not found">
+    <Panel title={t("notFound.panel")}>
       <EmptyState
-        title="That page is not part of the workspace"
+        title={t("notFound.title")}
         action={
           <ButtonLink to="/" className={s.backLink}>
-            Back to the dashboard
+            {t("notFound.back")}
           </ButtonLink>
         }
       >
-        The address does not match a screen in Avocado. The dashboard is where the working day starts.
+        {t("notFound.body")}
       </EmptyState>
     </Panel>
   );
