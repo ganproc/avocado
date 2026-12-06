@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NavLink } from "react-router-dom";
+import { useAccess } from "../access";
 import { useDay, useReceivables, useRoutes, useStock } from "../api/queries";
 import { moneyCompact } from "../domain/format";
 import { routeStatus } from "../domain/status";
 import type { RouteState } from "../domain/types";
 import { HourStrip } from "../charts/HourStrip";
 import { SkeletonLine, SegmentedToggle, cx } from "../ui";
-import { IconBoard, IconCash, IconOrders, IconOutlets, IconRoutes, IconStock } from "../ui/Icons";
+import { IconBoard, IconCash, IconKey, IconOrders, IconOutlets, IconRoutes, IconStock, IconUsers } from "../ui/Icons";
 import s from "./Rail.module.css";
 
 const dotClass: Record<RouteState, string | undefined> = {
@@ -42,20 +43,27 @@ export function Rail({ className }: { className?: string }) {
   const startHour = day.data?.dayStartHour ?? 7;
   const endHour = day.data?.dayEndHour ?? 19;
 
-  const nav = [
-    { to: "/", label: t("nav.dashboard"), icon: <IconBoard />, count: null as string | null, end: true },
-    { to: "/orders", label: t("nav.orders"), icon: <IconOrders />, count: day.data ? String(day.data.orders) : null, end: false },
-    { to: "/outlets", label: t("nav.outlets"), icon: <IconOutlets />, count: "312", end: false },
-    { to: "/routes", label: t("nav.routes"), icon: <IconRoutes />, count: routes.data ? String(routes.data.length) : null, end: false },
-    { to: "/inventory", label: t("nav.inventory"), icon: <IconStock />, count: shortSkus ? `${shortSkus} ${t("status.stock.short")}` : null, end: false },
+  const { can } = useAccess();
+  const workspace = [
+    { to: "/", perm: "dashboard:view" as const, label: t("nav.dashboard"), icon: <IconBoard />, count: null as string | null, end: true },
+    { to: "/orders", perm: "orders:view" as const, label: t("nav.orders"), icon: <IconOrders />, count: day.data ? String(day.data.orders) : null, end: false },
+    { to: "/outlets", perm: "outlets:view" as const, label: t("nav.outlets"), icon: <IconOutlets />, count: "312", end: false },
+    { to: "/routes", perm: "routes:view" as const, label: t("nav.routes"), icon: <IconRoutes />, count: routes.data ? String(routes.data.length) : null, end: false },
+    { to: "/inventory", perm: "inventory:view" as const, label: t("nav.inventory"), icon: <IconStock />, count: shortSkus ? `${shortSkus} ${t("status.stock.short")}` : null, end: false },
     {
       to: "/collections",
+      perm: "collections:view" as const,
       label: t("nav.collections"),
       icon: <IconCash />,
       count: day.data ? moneyCompact(day.data.outstanding) : null,
       end: false,
     },
   ];
+  const nav = workspace.filter((item) => can(item.perm));
+  const admin = [
+    { to: "/access/users", perm: "users:view" as const, label: t("nav.users"), icon: <IconUsers /> },
+    { to: "/access/roles", perm: "roles:view" as const, label: t("nav.roles"), icon: <IconKey /> },
+  ].filter((item) => can(item.perm));
 
   return (
     <aside className={cx(s.rail, className)} aria-label={t("rail.navigation")}>
@@ -94,10 +102,31 @@ export function Rail({ className }: { className?: string }) {
         </ul>
       </nav>
 
+      {admin.length > 0 ? (
+        <nav className={s.block} aria-label={t("rail.access")}>
+          <div className={s.label}>
+            <span>{t("rail.access")}</span>
+          </div>
+          <ul className={s.routes}>
+            {admin.map((item) => (
+              <li key={item.to}>
+                <NavLink to={item.to} className={s.route}>
+                  <span className={cx(s.rep, s.repWithIcon)}>
+                    <span className={s.repIcon}>{item.icon}</span>
+                    {item.label}
+                  </span>
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : null}
+
+      {can("routes:view") ? (
       <div className={cx(s.block, s.blockGrow)}>
         <div className={s.label}>
           <span>{t("rail.routesToday")}</span>
-          <span>{t("rail.onHold", { count: heldAccounts })}</span>
+          {can("collections:view") ? <span>{t("rail.onHold", { count: heldAccounts })}</span> : null}
         </div>
         <ul className={s.routes}>
           {routes.data?.map((route) => (
@@ -138,12 +167,15 @@ export function Rail({ className }: { className?: string }) {
           ) : null}
         </ul>
       </div>
+      ) : (
+        <div className={s.blockGrow} />
+      )}
 
       <div className={s.railFoot}>
         <span>
-          {day.data ? t("rail.repsOut", { out: day.data.repsOut, total: day.data.repsTotal }) : "…"}
+          {day.data ? t("rail.repsOut", { out: day.data.repsOut, total: day.data.repsTotal }) : can("dashboard:view") ? "…" : null}
         </span>
-        <span>{routes.data ? t("rail.visits", { done: doneVisits, planned: plannedVisits }) : "…"}</span>
+        <span>{routes.data ? t("rail.visits", { done: doneVisits, planned: plannedVisits }) : can("routes:view") ? "…" : null}</span>
       </div>
     </aside>
   );

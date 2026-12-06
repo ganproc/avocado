@@ -91,3 +91,24 @@ export function IconChevron({ size = 12 }: IconProps) {
     </svg>
   );
 }
+
+export function IconUsers({ size = 16 }: IconProps) {
+  return (
+    <svg {...base(size)}>
+      <circle cx="6" cy="5.5" r="2.4" />
+      <path d="M1.8 13c0-2.3 1.9-4 4.2-4s4.2 1.7 4.2 4" />
+      <path d="M10.6 3.4a2.2 2.2 0 0 1 0 4.2" />
+      <path d="M12 9.3c1.3.5 2.2 1.7 2.2 3.7" />
+    </svg>
+  );
+}
+
+export function IconKey({ size = 16 }: IconProps) {
+  return (
+    <svg {...base(size)}>
+      <circle cx="5.2" cy="10.8" r="2.7" />
+      <path d="M7.2 8.8 13.5 2.5" />
+      <path d="M11 5l1.8 1.8" />
+    </svg>
+  );
+}

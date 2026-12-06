@@ -1,3 +1,4 @@
+import { accessEn, rolesEn, usersEn } from "./access.en";
 export const en = {
   app: {
     name: "AVOCADO",
@@ -24,6 +25,7 @@ export const en = {
     navigation: "Depot navigation",
     depot: "Depot",
     workspace: "Workspace",
+    access: "Access",
     routesToday: "Routes today",
     onHold: "{{count}} on hold",
     routeCount: "{{count}} routes",
@@ -37,6 +39,8 @@ export const en = {
     routes: "Routes",
     inventory: "Inventory",
     collections: "Collections",
+    users: "Users",
+    roles: "Roles",
   },
   common: {
     cancel: "Cancel",
@@ -478,6 +482,9 @@ export const en = {
     missed: "missed",
     now: "Now, {{time}}",
   },
+  access: accessEn,
+  users: usersEn,
+  roles: rolesEn,
 };
 
 export type Resources = typeof en;

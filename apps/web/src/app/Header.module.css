@@ -47,12 +47,18 @@
   min-width: 112px;
 }
 
-.user {
+.identity {
   display: flex;
   align-items: center;
   gap: var(--s2);
   font-size: var(--fs-13);
   color: #dfe7d9;
+}
+
+.identitySelect {
+  flex: none;
+  min-width: 220px;
+  max-width: 260px;
 }
 
 .avatar {
@@ -79,9 +85,13 @@
     padding: 0 var(--s3);
   }
 
-  .tagline,
-  .user span {
+  .tagline {
     display: none;
+  }
+
+  .identitySelect {
+    min-width: 150px;
+    max-width: 180px;
   }
 
   /* Search is the way into three screens, so it stays on small screens,

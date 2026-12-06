@@ -1,3 +1,4 @@
+import { Can } from "../access";
 import { useSelectedDay } from "../app/DayContext";
 import { Notice } from "../ui";
 import { PlanRouteDialog } from "../features/actions/PlanRouteDialog";
@@ -208,12 +209,16 @@ export function RoutesPage() {
         meta={t("routes.meta", { routes: rows.length, stops: plannedStops, value: money(valueToday) })}
         actions={
           <>
-            <Button onClick={exportSheet} disabled={!sheetReady}>
-              {t("routes.print")}
-            </Button>
-            <Button variant="primary" disabled={!isToday} onClick={() => setPlanOpen(true)}>
-              {t("routes.plan")}
-            </Button>
+            <Can permission="routes:print">
+              <Button onClick={exportSheet} disabled={!sheetReady}>
+                {t("routes.print")}
+              </Button>
+            </Can>
+            <Can permission="routes:plan">
+              <Button variant="primary" disabled={!isToday} onClick={() => setPlanOpen(true)}>
+                {t("routes.plan")}
+              </Button>
+            </Can>
           </>
         }
       />

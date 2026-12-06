@@ -1,0 +1,127 @@
+.pills {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+}
+
+.muted {
+  color: var(--ink-3);
+}
+
+.you {
+  margin-inline-start: var(--s2);
+  font-size: var(--fs-11);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.rowActions {
+  display: inline-flex;
+  gap: var(--s1);
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.8fr) minmax(0, 2fr);
+  gap: var(--s4);
+  align-items: start;
+}
+
+.roleList {
+  list-style: none;
+  margin: 0;
+  padding: var(--s2) 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.roleItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  inline-size: 100%;
+  padding: var(--s2) var(--s4);
+  border-radius: var(--radius);
+  text-align: start;
+  font: inherit;
+  font-size: var(--fs-13);
+  color: var(--ink);
+  background: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.roleItem:hover {
+  background: var(--bone-2);
+}
+
+.roleItem[aria-current="true"] {
+  background: var(--sage-100);
+  border-color: var(--line);
+}
+
+.roleMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  color: var(--ink-3);
+  font-size: var(--fs-12);
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+
+.editorHead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--s3);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  padding-block-start: var(--s3);
+  border-block-start: 1px solid var(--line);
+}
+
+.groupTitle {
+  margin: 0;
+  font-size: var(--fs-11);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.perms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s2) var(--s4);
+}
+
+.note {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: var(--fs-13);
+  text-wrap: pretty;
+}
+
+.error {
+  margin: 0;
+  color: var(--clay);
+  font-size: var(--fs-13);
+}
+
+@media (max-width: 900px) {
+  .split,
+  .editorHead,
+  .perms {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

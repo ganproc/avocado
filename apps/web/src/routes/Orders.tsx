@@ -1,3 +1,4 @@
+import { Can } from "../access";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import { useDay, useOrders } from "../api/queries";
@@ -38,9 +39,11 @@ export function Orders() {
         title={t("orders.title")}
         meta={t("orders.meta")}
         actions={
-          <Button variant="primary" onClick={newOrder.open}>
-            {t("dashboard.actions.newOrder")}
-          </Button>
+          <Can permission="orders:create">
+            <Button variant="primary" onClick={newOrder.open}>
+              {t("dashboard.actions.newOrder")}
+            </Button>
+          </Can>
         }
       />
 
@@ -55,7 +58,7 @@ export function Orders() {
         }
       >
         {fresh ? (
-          <Notice dismissLabel={t("newOrder.dismiss")} onDismiss={newOrder.dismiss}>
+          <Notice align="panel" dismissLabel={t("newOrder.dismiss")} onDismiss={newOrder.dismiss}>
             {t("newOrder.created", {
                 id: isolate(fresh.id),
                 outlet: isolate(keepWhole(fresh.outlet)),
@@ -64,7 +67,7 @@ export function Orders() {
           </Notice>
         ) : null}
         {needle ? (
-          <Notice dismissLabel={t("orders.clearMatch")} onDismiss={clearMatch}>
+          <Notice align="panel" dismissLabel={t("orders.clearMatch")} onDismiss={clearMatch}>
             {t("orders.matched", { count: shown.length, query: isolate(keepWhole(params.get("q") ?? "")) })}
           </Notice>
         ) : null}

@@ -4,6 +4,7 @@ import { shortDate } from "../domain/format";
 import { LOCALES, useLocale, type Locale } from "../i18n";
 import { Select, cx } from "../ui";
 import { GlobalSearch } from "./GlobalSearch";
+import { IdentitySwitcher } from "./IdentitySwitcher";
 import s from "./Header.module.css";
 
 const localeNames: Record<Locale, string> = {
@@ -51,10 +52,7 @@ export function Header({ className }: { className?: string }) {
         options={LOCALES.map((value) => ({ value, label: localeNames[value] }))}
       />
 
-      <div className={s.user}>
-        <span className={s.avatar}>HF</span>
-        <span>Hana Fahmy</span>
-      </div>
+      <IdentitySwitcher />
     </header>
   );
 }

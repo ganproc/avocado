@@ -1,3 +1,4 @@
+import { Can } from "../access";
 import { StockCountDialog } from "../features/actions/StockCountDialog";
 import { useSelectedDay } from "../app/DayContext";
 import { Notice } from "../ui";
@@ -192,12 +193,16 @@ export function Inventory() {
         meta={t("inventory.meta", { skus: rows.length, short: underFive })}
         actions={
           <>
-            <Button disabled={!isToday} onClick={() => setReceiptOpen(true)}>
-              {t("inventory.receipt")}
-            </Button>
-            <Button variant="primary" disabled={!isToday} onClick={() => setCountOpen(true)}>
-              {t("inventory.count")}
-            </Button>
+            <Can permission="stock:receive">
+              <Button disabled={!isToday} onClick={() => setReceiptOpen(true)}>
+                {t("inventory.receipt")}
+              </Button>
+            </Can>
+            <Can permission="stock:count">
+              <Button variant="primary" disabled={!isToday} onClick={() => setCountOpen(true)}>
+                {t("inventory.count")}
+              </Button>
+            </Can>
           </>
         }
       />
